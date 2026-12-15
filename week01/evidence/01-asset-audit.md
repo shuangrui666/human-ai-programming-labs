@@ -180,5 +180,5 @@ False   （文件不存在）
 
 - 未启动过前端或后端（未执行 `npm install` / `npm run dev` / `nodemon`），因此「可启动」目前只有**配置文件齐备**这一层证据，尚无运行证据。
 - 未连接 MongoDB，后端接口的真实响应未验证。
-- 未修改任何源码，未创建课程副本。
+- 未修改任何源码，未创建课程副本（副本是在本人确认基线之后才创建的，见 `04-course-copy-verification.md`）。
 - 未同步远程：`origin/main` 与本地 `pethome-main-sync-20261115`（`d96d1e2`）存在差异，本阶段只用 `ls-remote` 观察，未 `fetch`/`pull`。

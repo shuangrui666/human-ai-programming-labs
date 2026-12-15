@@ -24,6 +24,7 @@ week01/
 │   ├── 01-asset-audit.md        三套资产审计报告
 │   ├── 02-baseline-decision.md  课程副本基线判定与依据
 │   ├── 03-parameter-analysis.md PetHome 核心阈值参数分析与修改方案
+│   ├── 04-course-copy-verification.md 课程副本克隆后的七项核对记录
 │   └── experiment-log.md        终端微实验逐条真实记录
 └── A1-report.md                 第一周 A1 作业报告
 ```
@@ -33,13 +34,13 @@ week01/
 | 事项 | 状态 | 证据 |
 | --- | --- | --- |
 | 三套资产结构与差异审计 | 已验证 | `evidence/01-asset-audit.md` |
-| 课程副本基线判定 | 已验证并暂停待确认 | `evidence/02-baseline-decision.md` |
-| 课程副本克隆 | **未执行**（等待确认基线，未创建任何副本目录） | `evidence/02-baseline-decision.md` |
+| 课程副本基线判定 | 已验证；本人已选定 A（`pethome-main-sync-20261115` / `d96d1e2`） | `evidence/02-baseline-decision.md` |
+| 课程副本克隆 | **已完成**：`E:\Pethome-Course-Work`，分支 `course/week01`，七项核对全通过（HEAD `d96d1e2`、独立 `.git`、无 worktree 元数据、工作区干净、238 文件一致） | `evidence/04-course-copy-verification.md` |
 | Python 依赖微实验 | **已完成**（失败→修复→成功闭环，独立复验 2 次） | `evidence/experiment-log.md` |
 | PetHome 功能执行路径分析 | **已完成**（含 3 个候选参数的淘汰负证据） | `evidence/03-parameter-analysis.md` §2 |
 | 参数手工修改前后对比 | **待本人手工执行**（第六节禁止 AI 代改，改法与预期已备好） | `evidence/03-parameter-analysis.md` §6–§7 |
 | `A1-report.md` | **已完成**（2026-12-15 实际落盘，10 项齐全；「改前改后对比」「同伴反馈」如实标记为未执行/待填） | `A1-report.md` |
-| 提交与推送 | **未执行**（推送前须本人确认） | — |
+| 提交与推送 | **首批已完成并经远端核实**（经本人授权提交并推送到课程仓库 `origin/main`，提交 `6670dbc`；网络恢复后用 `ls-remote` 直接取到远端 `refs/heads/main` = `6670dbc` 与本地一致。后续批次同样只动课程仓库，提交前展示完整 `git diff` + `status`、推送前等本人确认。原三仓库零改动） | `A1-report.md` §7、§8 |
 
 ## 环境基线
 

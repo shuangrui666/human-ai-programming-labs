@@ -35,7 +35,9 @@
 
 - `https://github.com:443` 直连超时：`fatal: unable to access 'https://github.com/...': Failed to connect to github.com:443 after 21141 ms`
 - SSH（22 端口）可用，本仓库通过 SSH 克隆，`origin` = `git@github.com:shuangrui666/human-ai-programming-labs.git`
-- 中文用户名会让 OpenSSH 把 `~` 展开成乱码路径，须显式 `-i C:/Users/神双睿/.ssh/github_key -o IdentitiesOnly=yes`
+- 中文用户名会让 OpenSSH 把 `~` 展开成乱码路径（`Could not create directory '/c/Users/\311\361\313\253\356\243/.ssh'`），须显式指定私钥文件：
+  `set GIT_SSH_COMMAND=ssh -i <本机用户目录>/.ssh/<私钥文件名> -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15`
+  同时 `set GIT_TERMINAL_PROMPT=0` 防止卡在交互提问。**本仓库不含任何私钥内容**；真实用户名与私钥文件名在此脱敏，因为它们对本课程结论没有信息量，却会暴露本机个人信息。
 - PyPI 可达，`pip install` 正常
 
 ## 3. 验收契约（本周判定标准）
@@ -43,14 +45,15 @@
 | # | 验收项 | 判定依据 | 结果 |
 | --- | --- | --- | --- |
 | C1 | 三套资产 Git 关系有硬证据，不靠猜测 | `evidence/01-asset-audit.md` | ✅ 达成 |
-| C2 | 基线判定不只看「工作区是否干净」，需验证文件完整性 | `evidence/02-baseline-decision.md` | ✅ 达成（结论为「不能认定完整」→ 按约束停止建副本） |
+| C2 | 基线判定不只看「工作区是否干净」，需验证文件完整性 | `evidence/02-baseline-decision.md` | ✅ 达成（结论为「不能认定完整」→ 先停止建副本，等本人确认；本人选定 A 后才克隆，见 `evidence/04`） |
 | C3 | 未删除/移动/覆盖原三目录任何文件，未执行破坏性 git 命令 | 全程只读命令，见 §7 | ✅ 达成 |
 | C4 | 微实验必须在干净环境复现真实 `ModuleNotFoundError`，且独立复验 | `evidence/experiment-log.md` §2、§7 | ✅ 达成 |
 | C5 | 依赖声明后能运行成功，并记录真实版本与输出 | `evidence/experiment-log.md` §3–§6 | ✅ 达成 |
 | C6 | 阈值参数有明确文件/变量/调用关系/预期行为 | `evidence/03-parameter-analysis.md` §1–§3 | ✅ 达成 |
 | C7 | 改前/改后**真实运行对比** | `evidence/03-parameter-analysis.md` §7 表格 | ❌ **未完成**（须由本人手工改并实测，见 §6、§10） |
 | C8 | 真实凭据不进入仓库 | `git ls-files "*.env"` 三仓库均空；`.gitignore` 生效证明 | ✅ 达成 |
-| C9 | 提交前展示 `git status` + `git diff`，推送前等本人确认 | 第八节 | ⏳ 进行中（见 §10） |
+| C9 | 提交前展示 `git status` + `git diff`，推送前等本人确认 | 第八节 | ✅ 达成（首次提交 `6670dbc` 前导出完整 diff 至 `E:\pethome-labs-tmp\week01-precommit-diff.txt` 并审阅；推送结果最终由网络恢复后的 `ls-remote` 直接取到远端真实值核实为 `6670dbc`，中途一次复核遇 SSH 连接被重置、曾改用本地 `refs/remotes/origin/main` 佐证，全过程见 §7） |
+| C10 | 副本隔离：不带入旧 `.git` Worktree 元数据、不动原三目录 | `evidence/04-course-copy-verification.md` | ✅ 达成（`--git-common-dir` = `.git`，`.git\worktrees` 不存在，原三目录 HEAD 与 status 复核无变化） |
 
 ## 4. 终端微实验：失败与修复（完整闭环）
 
@@ -122,7 +125,26 @@ tzdata==2026.6
 | `main` | 228 |
 | `pethome-main-sync-20261115` | **238** |
 
-→ 按任务「无法确认完整性就停止创建副本」，**未创建任何副本目录**（`Test-Path E:\Pethome-Course-Work` = False），等本人从 A/B/C 三个候选基线中确认。
+→ 按任务「无法确认完整性就停止创建副本」，**在确认基线之前未创建任何副本目录**（当时 `Test-Path E:\Pethome-Course-Work` = False），等本人从 A/B/C 三个候选基线中确认。副本的最终落地见下一节 5.2b。
+
+### 5.2b 本人选定基线 A 后的副本落地与七项核对（2026-12-15 实际执行）
+
+本人选定 **A：`pethome-main-sync-20261115` / `d96d1e2`** 后，才执行克隆：
+
+```text
+git clone --no-hardlinks --branch pethome-main-sync-20261115 E:/Pethome-GitHub E:/Pethome-Course-Work
+git -C E:\Pethome-Course-Work checkout -b course/week01
+```
+
+七项要求逐条核对的原始输出见 `evidence/04-course-copy-verification.md`，要点：
+HEAD `d96d1e2a02ef2021f2d80f5e249c99c897dc9f20`；`--show-toplevel` = `E:/Pethome-Course-Work`；
+`--git-common-dir` = `.git`（副本自有）；`.git` 为**目录**且 `NO_WORKTREE_METADATA` ——
+**未把旧 Worktree 元数据带进新副本**；`git status --short --untracked-files=all` 空输出（工作区干净）；
+跟踪文件数 238 与源分支一致；`origin` 指向本地 `E:/Pethome-GitHub`，不是 GitHub。
+
+**新发现的基线缺口（如实记录，未擅自修复）**：`postcss.config.js` 在副本中不存在，
+但 `E:\Pethome-GitHub` 源目录同样没有，且 `git check-ignore -v postcss.config.js` 无输出
+（未被忽略）→ 是仓库本就没有，不是克隆丢失。对 Tailwind 编译的实际影响**尚未实测**。
 
 ### 5.3 选定的阈值参数与其完整执行路径
 
@@ -144,9 +166,9 @@ tzdata==2026.6
 
 **淘汰掉的三个候选（负证据）**：`zizhuang-liumang-module.tsx` 的 `progressColor` 进度阈值——全仓库无 import，是孤儿组件，改了看不见；后端 `$maxDistance` 半径——前端不消费该参数且失败回落假数据；`app/adoption/create/page.tsx:57` 理由最少 10 字——位于「必须先选中宠物」之后，无后端时宠物列表为空，永不可达。
 
-## 6. 参数手工修改前后对比 —— **未执行**
+## 6. 参数手工修改前后对比 —— **待本人执行**（副本已就绪）
 
-- 已完成：修改位置（`app/community/page.tsx` 第 173 行）、原始值（`7`）、建议值（`800`）、预期行为、逐步操作、回滚方式、测试输入与预期，全部写在 `evidence/03-parameter-analysis.md` §5–§7。
+- 已完成：修改位置（副本内 `E:\Pethome-Course-Work\app\community\page.tsx` 第 173 行，与源目录行号一致）、原始值（`7`）、建议值（`800`）、预期行为、逐步操作、回滚方式、测试输入与预期，全部写在 `evidence/03-parameter-analysis.md` §5–§7。
 - **改前预期**（有计算依据）：`mockPosts` 的 7 条 `createdAt` 为 2025-01-12~18，距 2026-12-15 为 696~702 天，全部 ≥ 7 → 7 张卡片都显示 `1月18日`…`1月12日`，第 171/172/173 行是死代码。
 - **改后预期**：阈值改 800 → 7 张卡片全改显「696天前」…「702天前」。
 - **实测显示：待填**（对比表在 `03-parameter-analysis.md` §7）。
@@ -167,6 +189,44 @@ git -C E:\Pethome-GitHub ls-files .next                                 → 0 �
 
 微实验：见 §4（干净 venv 失败 → 安装 → 成功 + 一次性 venv 独立复验 + 退出码复核）。
 
+副本隔离性与提交推送验证：
+
+```text
+git -C E:\Pethome-Course-Work rev-parse HEAD                     → d96d1e2a02ef2021f2d80f5e249c99c897dc9f20
+git -C E:\Pethome-Course-Work rev-parse --show-toplevel          → E:/Pethome-Course-Work
+git -C E:\Pethome-Course-Work rev-parse --git-common-dir         → .git
+git -C E:\Pethome-Course-Work status --short --untracked-files=all → (空)
+git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
+  → 6670dbcacd17436e935aa95aa3262a47f0720dc8   refs/heads/main   ← 首次推送后核实，与当时本地 HEAD 一致
+```
+
+同日稍后一次复核远端时网络不通，如实记录（当时未取到远端值，只能先用本地引用佐证；网络恢复后已用 `ls-remote` 直接取到远端真实值复核，见下方第二次核实）：
+
+```text
+git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
+  → Connection reset by 20.205.243.166 port 22
+  → fatal: Could not read from remote repository.        ← 网络/SSH 被重置，未取到远端值
+
+git -C E:\human-ai-programming-labs show-ref
+  → 6670dbcacd17436e935aa95aa3262a47f0720dc8 refs/heads/main
+  → 6670dbcacd17436e935aa95aa3262a47f0720dc8 refs/remotes/origin/HEAD
+  → 6670dbcacd17436e935aa95aa3262a47f0720dc8 refs/remotes/origin/main
+  # refs/remotes/origin/main 只在 push/fetch 成功后才会被 Git 写入，
+  # 其值等于本地 HEAD，说明首次推送已被远端接受。
+```
+
+网络恢复后再次复核，取到**远端真实值**（这是最硬的一条证据，直接排除「只是本地以为推上去了」）：
+
+```text
+set "GIT_SSH_COMMAND=ssh -i C:/Users/<用户名>/.ssh/github_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=C:/Users/<用户名>/.ssh/known_hosts -o ConnectTimeout=15"
+git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
+  → 6670dbcacd17436e935aa95aa3262a47f0720dc8        refs/heads/main   ← 由 GitHub 返回，与本地 HEAD 完全一致
+```
+
+> 备注（初学者易踩）：本机用户名含中文，`ssh` 解析 `~` 会失败并退回默认配置，表现为**卡在主机密钥确认提示直到超时**。
+> 必须用**绝对正斜杠路径**显式指定 `-i` 与 `-o UserKnownHostsFile`，并保留 `BatchMode=yes`（禁止交互提示）。
+> 本人未要求我代写 `~/.ssh/known_hosts`，该文件未作任何修改。
+
 `.gitignore` 生效证明：
 
 ```text
@@ -179,25 +239,28 @@ git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scri
 - 执行全部只读审计命令并把原始输出整理成 `evidence/01`、`02`。
 - 写微实验脚本、跑失败/安装/成功/独立复验，逐条把真实输出写进 `evidence/experiment-log.md`。
 - 在 PetHome 里做候选搜索、给出三个候选的淘汰负证据、定位到第 173 行阈值，并计算 696–702 天证明改前分支为死代码。
+- 在选定基线后执行克隆建副本、创建 `course/week01`、逐项核对并把原始输出写进 `evidence/04-course-copy-verification.md`；发现 `postcss.config.js` 缺口后先查证是基线既有缺失，**未擅自补建**。
 - 起草本文件与 `week01/README.md`、`evidence/03-parameter-analysis.md`；检查并落地课程仓库 `.gitignore`。
-- **未做**：未修改任何 PetHome 源码；未创建课程副本；未 `git commit`；未 `git push`；未在浏览器实测。
+- 经本人明确授权后，对**课程仓库**执行 `git commit` 与 `git push origin main`（首次提交 `6670dbc`），提交前导出并审阅完整 `git diff`、做凭据扫描。
+- **未做**：未修改任何 PetHome 源码（含副本）；未在原三仓库做任何写操作；未 `npm install` / `npm run dev`；未在浏览器实测。
 
 ## 9. 本人必须亲自完成的部分
 
-1. 从 `02-baseline-decision.md` 的 A/B/C 中确认课程副本基线（AI 不代替此决策）。
-2. 手工修改阈值参数（`Ctrl+G` → 173 → 改数字 → 保存），并记录改前/改后真实显示。
-3. 运行 `npm install` / `npm run dev`，抄录 7 张卡片时间文本，填写 §7 对比表。
-4. 审阅 `git status` 与 `git diff` 后决定是否提交、是否推送。
+1. ~~从 `02-baseline-decision.md` 的 A/B/C 中确认课程副本基线~~ —— **已完成**：本人选定 A（`pethome-main-sync-20261115` / `d96d1e2`）并给出 7 条克隆要求，副本已按此建立并核对。
+2. 手工修改阈值参数（在副本里 `Ctrl+G` → 173 → 把 `7` 改成 `800` → 保存），并记录改前/改后真实显示。
+3. 在副本里运行 `npm install` / `npm run dev`，抄录 7 张卡片时间文本，填写 `03-parameter-analysis.md` §7 对比表。
+4. 审阅每次提交的 `git status` 与 `git diff`，决定是否提交、是否推送。
 5. 向同伴提交本报告并取得反馈（见 §10）。
 
 ## 10. 未完成项与同伴反馈
 
 | 未完成项 | 原因 | 下一步 |
 | --- | --- | --- |
-| PetHome 课程副本创建 | 基线无法确定（`pethome-clean` 不完整，`origin/main` `14efc83` ≠ 本地 `d96d1e2`，禁止 pull） | 等本人确认基线 A/B/C |
-| 阈值改前/改后真实对比 | 第六节禁止 AI 代改；且副本未建，不能在 `E:\Pethome-GitHub` 原目录跑 `npm install`/`npm run dev` | 副本建立后本人执行 |
+| ~~PetHome 课程副本创建~~ | **已完成**：基线 A 已确认，副本 `E:\Pethome-Course-Work` 已建立，7 项核对全通过（见 `evidence/04`） | — |
+| ~~`git add` / `commit` / `push`~~ | **已完成**：本人授权后提交并推送，远端已核实；原三仓库零改动 | 后续新增证据再提交 |
+| 阈值改前/改后真实对比 | 第六节禁止 AI 代改参数；`npm install` / `npm run dev` 需本人执行 | 本人在副本内改 173 行并运行 |
 | 浏览器实测 `/community` | 同上（未启动 `next dev`） | 本人执行 |
-| `git add` / `commit` / `push` | 第八节要求先看 `status`+`diff` 并等确认 | 已准备，等确认 |
+| `postcss.config.js` 缺失的影响 | 基线既有缺口，未擅自补建 | 本人运行 `npm run dev` 时观察是否有 Tailwind/PostCSS 报错，再决定如何处理 |
 | 同伴反馈 | 尚未发给同伴 | 待填：反馈人、反馈内容、据此修改项 |
 
 **同伴反馈区（待填）**

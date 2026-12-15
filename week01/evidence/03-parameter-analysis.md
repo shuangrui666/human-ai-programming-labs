@@ -1,6 +1,8 @@
 # 03 · PetHome 核心阈值参数分析与修改方案
 
-> **状态：分析与取证已完成，参数尚未修改。** 第六节要求「不得由 AI 替我手工修改参数」，因此本文件只给出修改位置、原始值、建议值、操作步骤与测试方法，实际改动由我本人执行。
+> **状态：分析与取证已完成，课程副本已就绪，参数尚未修改。** 第六节要求「不得由 AI 替我手工修改参数」，因此本文件只给出修改位置、原始值、建议值、操作步骤与测试方法，实际改动由我本人执行。
+>
+> **动手目录（唯一）**：`E:\Pethome-Course-Work`，分支 `course/week01`，基线提交 `d96d1e2`（详见 `04-course-copy-verification.md`）。本文件的取证在原目录 `E:\Pethome-GitHub` 完成（已用 `git rev-parse HEAD:app/community/page.tsx` 核对，两处均为 `747479e7a6b87fa0d968771cbd8fdad0f9cadd68`），但**改动只在副本进行**。
 
 采集时间：2026-12-15（系统日期，`echo %date% %time%` → `2026/12/15 周二 16:05:29.21`）
 
@@ -15,7 +17,7 @@
 | 导航入口 | 顶部导航栏「社区」 | `components/Navbar.tsx:77` `<Link href="/community" className="nav-link">` |
 | 备用入口 | 页脚链接 | `components/Footer.tsx:43` `<a href="/community" ...>` |
 | 是否需要后端 | **不需要**，后端不可用时自动回落本地假数据 | `app/community/page.tsx:141` `setPosts(result.length > 0 ? result : mockPosts)`；`:142-145` `catch (error) { ... setPosts(mockPosts) }` |
-| 前端目录 | `E:\Pethome-GitHub\app\`（活跃前端） | 根级 `node_modules` 与 `server/node_modules` 均存在；`E:\client\node_modules` 不存在 |
+| 前端目录 | 取证时活跃前端为 `E:\Pethome-GitHub\app\`；实际改动在副本 `E:\Pethome-Course-Work\app\` | 根级 `node_modules` 与 `server/node_modules` 均存在；`E:\client\node_modules` 不存在 |
 
 ### 完整执行路径（自顶向下）
 
@@ -67,7 +69,7 @@ E:\Pethome-GitHub\client\app\community\zizhuang-liumang-module.tsx:26:export def
 
 ## 3. 最终选定：相对时间窗口阈值 `days < 7`
 
-**文件**：`E:\Pethome-GitHub\app\community\page.tsx`（共 880 行）
+**文件**：`E:\Pethome-Course-Work\app\community\page.tsx`（共 880 行；取证时读自内容完全相同的 `E:\Pethome-GitHub\app\community\page.tsx`）
 
 ```tsx
 // 164-175 行
@@ -142,8 +144,14 @@ E:\Pethome-GitHub\client\app\community\zizhuang-liumang-module.tsx:26:export def
 
 ## 6. 我本人手工修改的操作步骤（AI 不代改）
 
-1. 确认在**课程副本**目录内操作，不在 `E:\Pethome-GitHub` 原目录改动（基线尚未确认，见 `02-baseline-decision.md`）。
-2. 用 VS Code 打开 `<副本目录>\app\community\page.tsx`，按 `Ctrl+G` 输入 `173` 跳到目标行。
+1. 确认自己在课程副本目录内操作，**不在 `E:\Pethome-GitHub` 原目录改动**。先核对三件事：
+   ```bat
+   git -C E:\Pethome-Course-Work rev-parse --show-toplevel
+   git -C E:\Pethome-Course-Work branch --show-current
+   git -C E:\Pethome-Course-Work rev-parse --short HEAD
+   ```
+   期望依次为 `E:/Pethome-Course-Work`、`course/week01`、`d96d1e2`。
+2. 用 VS Code 打开 `E:\Pethome-Course-Work\app\community\page.tsx`，按 `Ctrl+G` 输入 `173` 跳到目标行。
 3. 只把数字 `7` 改成 `800`，其余字符（反引号模板字符串、`return`、缩进）一律不动：
    ```tsx
    if (days < 800) return `${days}天前`
@@ -157,10 +165,12 @@ E:\Pethome-GitHub\client\app\community\zizhuang-liumang-module.tsx:26:export def
 ## 7. 测试方法（改前、改后各执行一次并留证）
 
 ```bat
-cd /d <课程副本目录>
+cd /d E:\Pethome-Course-Work
 npm install
 npm run dev
 ```
+
+> **开跑前先读一条已知风险**：本副本缺少 `postcss.config.js`，而该文件在基线提交 `d96d1e2` 里本来就不存在、也没被 `.gitignore` 忽略（查证过程见 `04-course-copy-verification.md` 第 4 节）。Tailwind 依赖 PostCSS 配置，因此 `npm run dev` 有可能在编译阶段报错。**这不是你改坏了**——请把终端里的真实第一手报错原样抄进本文件，作为「基线既有缺口」的证据；若确实无法启动，就改用「静态代码走查 + 天数计算表」作为替代证据，并在 `A1-report.md` 第 10 节把该项标为受阻，不要伪造截图或结果。
 
 1. 浏览器打开 `http://localhost:3000/community`。
 2. 观察 7 张帖子卡片右下角的时间文字（DOM 节点 `span.post-time`），逐条抄录或截图。
@@ -188,6 +198,10 @@ npm run dev
 
 ## 9. 尚未验证的部分（诚实声明）
 
-- **尚未在浏览器中实测「改前显示 1月18日」**。本轮没有启动 `npm run dev`：一是课程副本尚未创建（等待基线确认），二是刻意避免在 `E:\Pethome-GitHub` 原目录生成构建产物。
-  - 已核实的事实：`git -C E:\Pethome-GitHub ls-files .next` 返回 **0 个跟踪文件**，且 Next.js 会在 `.next/` 内写自带 `.gitignore`，所以即便运行也不会让原仓库 `git status` 变脏；但这仍属改动原目录环境，故等到副本建立后再运行。
+- **尚未在浏览器中实测「改前显示 1月18日」**。截至本文件定稿，AI 侧没有执行过 `npm install` 或 `npm run dev`，也没有打开过 `/community` 页面。原因有三：
+  1. 第六节要求「改参数 + 肉眼验证」由本人执行，AI 不代改、不代验；
+  2. 刻意避免在 `E:\Pethome-GitHub` 原目录生成构建产物；
+  3. 副本缺少 `postcss.config.js`（基线既有缺口，见 `04-course-copy-verification.md` 第 4 节），能否顺利启动**尚未实测**，不能假定「一定跑得起来」。
+  - 已核实的事实：`git -C E:\Pethome-GitHub ls-files .next` 返回 **0 个跟踪文件**，且 Next.js 会在 `.next/` 内写自带 `.gitignore`，所以即便运行也不会让原仓库 `git status` 变脏；但这仍属改动原目录环境，故不在原目录运行。
+- 本文件中「改前全部显示具体日期」「改后全部显示 N天前」是**由真实行号 + 真实假数据日期 + 真实系统日期推导**出的预期，并已用 Python 实际算出 696–702 天；但它仍属**预期**而非实测，实测结果由本人填写在第 7 节对比表的「实测显示」列。
 - 因此 README 与 `A1-report.md` 中「参数手工修改前后对比」一项标注为**待本人执行**，不记为已完成。
