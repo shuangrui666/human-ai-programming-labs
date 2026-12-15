@@ -1,0 +1,36 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / 前端构建产物（PetHome 课程副本相关，绝不提交依赖与构建物）
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# 依赖与日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# 凭据：真实 .env 与密钥一律不得进入仓库
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

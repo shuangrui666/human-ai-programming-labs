@@ -1,0 +1,216 @@
+# 《人机协同编程》第 1 周 A1 报告 · PetHome 项目首次运行与验收标准
+
+| 项 | 内容 |
+| --- | --- |
+| 姓名 | （待填） |
+| 日期 | 2026-12-15 |
+| 作品 | PetHome 宠物家园平台（本机长期项目） |
+| 本报告诚实性约定 | 每条结论后面都指向真实文件或真实命令输出；**未执行的步骤直接写「未执行」**，不以任何计划冒充结果 |
+
+---
+
+## 1. 本周目标
+
+1. 在**不破坏**本机三套已有 PetHome 资产（`E:\Pethome-GitHub`、`E:\client`、`E:\server`）的前提下，查清它们的真实 Git 关系与代码差异，确定一个可启动、可复现的课程作业基线。
+2. 用干净的 Python 虚拟环境，完整走一遍「缺依赖 → 真实报错 → 声明依赖 → 安装 → 运行成功」。
+3. 在 PetHome 里选出一个**学生能看懂、改了就看得见**的核心阈值参数，说清它的文件、变量、调用关系与预期行为，并给出改前/改后的测试输入与预期。
+4. 全过程留证据，汇总成本报告。
+
+## 2. 运行环境（全部为实测输出）
+
+| 项目 | 值 | 采集命令 → 真实输出 |
+| --- | --- | --- |
+| 操作系统 | Windows（win32） | 会话环境 |
+| Shell | cmd.exe | 会话环境 |
+| Git | 2.55.0.windows.5 | `git --version` → `git version 2.55.0.windows.5` |
+| Python（系统） | 3.14.6，真实解释器 `D:\Python\python.exe` | `where python` → `D:\Python\python.exe`；`"D:\Python\python.exe" --version` → `Python 3.14.6` |
+| pip（新建 venv 内） | 26.1.2 | `evidence/experiment-log.md` §0 |
+| Node.js | v24.21.0 | `node --version` → `v24.21.0` |
+| npm | 11.19.0 | `npm --version` → `11.19.0` |
+| PetHome 前端 | Next.js 14.2.5 + React 18 + Tailwind 3.4.1，App Router | `E:\Pethome-GitHub\package.json`（`"dev": "next dev -p 3000"`），`app\layout.tsx`/`app\page.tsx` 存在，`glob pages/**` → No files found |
+| PetHome 后端 | Express 4 + Mongoose 8 + Socket.IO 4 + TypeScript | `E:\server\package.json` |
+| 日期 | 2026-12-15 | `echo %date% %time%` → `2026/12/15 周二 16:05:29.21` |
+
+**网络环境（决定远程操作方式）**
+
+- `https://github.com:443` 直连超时：`fatal: unable to access 'https://github.com/...': Failed to connect to github.com:443 after 21141 ms`
+- SSH（22 端口）可用，本仓库通过 SSH 克隆，`origin` = `git@github.com:shuangrui666/human-ai-programming-labs.git`
+- 中文用户名会让 OpenSSH 把 `~` 展开成乱码路径，须显式 `-i C:/Users/神双睿/.ssh/github_key -o IdentitiesOnly=yes`
+- PyPI 可达，`pip install` 正常
+
+## 3. 验收契约（本周判定标准）
+
+| # | 验收项 | 判定依据 | 结果 |
+| --- | --- | --- | --- |
+| C1 | 三套资产 Git 关系有硬证据，不靠猜测 | `evidence/01-asset-audit.md` | ✅ 达成 |
+| C2 | 基线判定不只看「工作区是否干净」，需验证文件完整性 | `evidence/02-baseline-decision.md` | ✅ 达成（结论为「不能认定完整」→ 按约束停止建副本） |
+| C3 | 未删除/移动/覆盖原三目录任何文件，未执行破坏性 git 命令 | 全程只读命令，见 §7 | ✅ 达成 |
+| C4 | 微实验必须在干净环境复现真实 `ModuleNotFoundError`，且独立复验 | `evidence/experiment-log.md` §2、§7 | ✅ 达成 |
+| C5 | 依赖声明后能运行成功，并记录真实版本与输出 | `evidence/experiment-log.md` §3–§6 | ✅ 达成 |
+| C6 | 阈值参数有明确文件/变量/调用关系/预期行为 | `evidence/03-parameter-analysis.md` §1–§3 | ✅ 达成 |
+| C7 | 改前/改后**真实运行对比** | `evidence/03-parameter-analysis.md` §7 表格 | ❌ **未完成**（须由本人手工改并实测，见 §6、§10） |
+| C8 | 真实凭据不进入仓库 | `git ls-files "*.env"` 三仓库均空；`.gitignore` 生效证明 | ✅ 达成 |
+| C9 | 提交前展示 `git status` + `git diff`，推送前等本人确认 | 第八节 | ⏳ 进行中（见 §10） |
+
+## 4. 终端微实验：失败与修复（完整闭环）
+
+脚本：`experiment/main.py`（走失半径估算，真实调用 `dateutil.relativedelta` 与 `rich.console`）
+
+### 4.1 真实失败
+
+```text
+命令：E:\human-ai-programming-labs\week01\experiment\.venv\Scripts\python.exe main.py dog 3
+
+Traceback (most recent call last):
+  File "E:\human-ai-programming-labs\week01\experiment\main.py", line 15, in <module>
+    from dateutil.relativedelta import relativedelta
+ModuleNotFoundError: No module named 'dateutil'
+```
+
+新建 venv 内 `pip list` 只有 `pip` 一项 —— 报错原因是真的缺包，不是环境串味。
+
+### 4.2 修复
+
+新建 `experiment/requirements.txt` 并安装：
+
+```text
+rich==15.0.0
+python-dateutil==4.0.0
+```
+
+安装后 venv 内实际 6 个包（`pip freeze`）：
+
+```text
+markdown-it-py==4.3.0
+mdurl==0.1.2
+Pygments==2.21.0
+python-dateutil==4.0.0
+rich==15.0.0
+tzdata==2026.6
+```
+
+### 4.3 修复后真实运行（四组输入）
+
+| 输入 | 真实输出（摘要） |
+| --- | --- |
+| `main.py dog 3` | 推荐半径 4.92 km；疫苗提醒 2027-12-15 |
+| `main.py cat 0` | 推荐半径 0.3 km |
+| `main.py hamster 1` | `未知宠物类型：hamster；可选：dog, cat, rabbit`（退出码非 0） |
+| `main.py rabbit abc` | `走失时长必须是数字，收到：'abc'`（退出码非 0） |
+
+### 4.4 独立复验与两个踩坑（已记录）
+
+- 在 `E:\pethome-labs-tmp\verify-nodeps` 另建一次性干净 venv，逐行复现同一 `ModuleNotFoundError` 与同一 `pip freeze`，验证后删除目录。
+- **坑 1（假绿）**：cmd.exe 会在整条命令行执行前就展开 `%ERRORLEVEL%`，导致失败也回显 0。改用 `命令 && echo ZERO || echo NONZERO` 后测得：`dog 3` = ZERO，`hamster 1` = NONZERO，`rabbit abc` = NONZERO。
+- **坑 2（用全局包掩盖失败）**：全局 Python 里恰好有 `python-dateutil 2.9.0.post0`（被 pandas/arrow 占用），在全局跑只会报 `line 16 No module named 'rich'`，看起来「差不多好了」。这正是任务禁止的「全局安装掩盖依赖缺失」——**没有动全局环境**，改用一次性 venv 取证。
+
+## 5. PetHome 执行路径分析
+
+### 5.1 三套资产的真正关系
+
+- `E:\Pethome-GitHub\.git` 是**文件**，内容 `gitdir: E:/client/.git/worktrees/Pethome-GitHub` → 它是 `E:\client` 主仓库的**链接 worktree**，检出分支 `pethome-main-sync-20261115`（`d96d1e2`）。
+- `E:\server` 是独立后端仓库（`git@github.com:shuangrui666/Pethome-backend.git`，main `2eb94e5`）。
+- `E:\client` 分支：main `9a5345e`、pethome `d0d69e5`、pethome-clean `6990e61`、pethome-main-sync-20261115 `d96d1e2`。
+
+### 5.2 `pethome-clean` 不能认定为完整基线（任务明确要求的反证）
+
+工作区确实干净，但分支内容不完整：缺 `package.json`、`next.config.js`、`tailwind.config.js`、`postcss.config.js`、`tsconfig.json`、`public/`、`docs/`、`LICENSE`；全树只有 `server/tsconfig.json` 一个 tsconfig。跟踪文件数对比：
+
+| 分支 | 跟踪文件数 |
+| --- | --- |
+| `pethome-clean` | **164** |
+| `main` | 228 |
+| `pethome-main-sync-20261115` | **238** |
+
+→ 按任务「无法确认完整性就停止创建副本」，**未创建任何副本目录**（`Test-Path E:\Pethome-Course-Work` = False），等本人从 A/B/C 三个候选基线中确认。
+
+### 5.3 选定的阈值参数与其完整执行路径
+
+活跃前端为根级 `E:\Pethome-GitHub\app\`（`client/` 侧无 `node_modules`）。选定 `/community` 帖子列表的相对时间窗口阈值：
+
+```text
+点击导航「社区」(components/Navbar.tsx:77)
+  → 路由 /community → app/community/page.tsx（第 1 行 'use client'）
+    → useEffect → loadPosts() [132]
+      → getPosts(params) 请求 http://localhost:5000/api [138]（地址来自 next.config.js 默认值）
+      → 成功有数据: setPosts(result) [141]
+      → 失败或为空: setPosts(mockPosts) [141/145]   ← 无后端时走这里，故**不需要启动后端**即可演示
+    → 渲染卡片 → <span className="post-time">{formatDate(post.createdAt)}</span> [288]
+      → formatDate() [164-175]
+        → days = Math.floor(hours / 24)              [169]
+        → if (days < 7) return `${days}天前`   ← 阈值，第 173 行，原值 7
+        → return date.toLocaleDateString('zh-CN', …)  [174]
+```
+
+**淘汰掉的三个候选（负证据）**：`zizhuang-liumang-module.tsx` 的 `progressColor` 进度阈值——全仓库无 import，是孤儿组件，改了看不见；后端 `$maxDistance` 半径——前端不消费该参数且失败回落假数据；`app/adoption/create/page.tsx:57` 理由最少 10 字——位于「必须先选中宠物」之后，无后端时宠物列表为空，永不可达。
+
+## 6. 参数手工修改前后对比 —— **未执行**
+
+- 已完成：修改位置（`app/community/page.tsx` 第 173 行）、原始值（`7`）、建议值（`800`）、预期行为、逐步操作、回滚方式、测试输入与预期，全部写在 `evidence/03-parameter-analysis.md` §5–§7。
+- **改前预期**（有计算依据）：`mockPosts` 的 7 条 `createdAt` 为 2025-01-12~18，距 2026-12-15 为 696~702 天，全部 ≥ 7 → 7 张卡片都显示 `1月18日`…`1月12日`，第 171/172/173 行是死代码。
+- **改后预期**：阈值改 800 → 7 张卡片全改显「696天前」…「702天前」。
+- **实测显示：待填**（对比表在 `03-parameter-analysis.md` §7）。
+- 按第六节约束，AI **没有代替本人修改任何 PetHome 代码**，改由本人手工执行。
+
+## 7. 真实验证（做了哪些检查）
+
+只读审计（对原三目录零改动）：
+
+```text
+git -C E:\Pethome-GitHub rev-parse --git-common-dir            → E:/client/.git/worktrees/Pethome-GitHub
+git -C E:\client branch -a --format="%(refname:short) %(objectname:short)"
+git -C E:\client ls-tree -r --name-only pethome-clean | find /c /v ""   → 164
+git -C E:\client ls-tree --name-only pethome-clean -- package.json      → (空)
+git -C <三仓库> ls-files "*.env"                                        → 全部为空
+git -C E:\Pethome-GitHub ls-files .next                                 → 0 个跟踪文件
+```
+
+微实验：见 §4（干净 venv 失败 → 安装 → 成功 + 一次性 venv 独立复验 + 退出码复核）。
+
+`.gitignore` 生效证明：
+
+```text
+git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scripts/python.exe
+  → .gitignore:2:.venv/    week01/experiment/.venv/Scripts/python.exe
+```
+
+## 8. AI 参与的部分
+
+- 执行全部只读审计命令并把原始输出整理成 `evidence/01`、`02`。
+- 写微实验脚本、跑失败/安装/成功/独立复验，逐条把真实输出写进 `evidence/experiment-log.md`。
+- 在 PetHome 里做候选搜索、给出三个候选的淘汰负证据、定位到第 173 行阈值，并计算 696–702 天证明改前分支为死代码。
+- 起草本文件与 `week01/README.md`、`evidence/03-parameter-analysis.md`；检查并落地课程仓库 `.gitignore`。
+- **未做**：未修改任何 PetHome 源码；未创建课程副本；未 `git commit`；未 `git push`；未在浏览器实测。
+
+## 9. 本人必须亲自完成的部分
+
+1. 从 `02-baseline-decision.md` 的 A/B/C 中确认课程副本基线（AI 不代替此决策）。
+2. 手工修改阈值参数（`Ctrl+G` → 173 → 改数字 → 保存），并记录改前/改后真实显示。
+3. 运行 `npm install` / `npm run dev`，抄录 7 张卡片时间文本，填写 §7 对比表。
+4. 审阅 `git status` 与 `git diff` 后决定是否提交、是否推送。
+5. 向同伴提交本报告并取得反馈（见 §10）。
+
+## 10. 未完成项与同伴反馈
+
+| 未完成项 | 原因 | 下一步 |
+| --- | --- | --- |
+| PetHome 课程副本创建 | 基线无法确定（`pethome-clean` 不完整，`origin/main` `14efc83` ≠ 本地 `d96d1e2`，禁止 pull） | 等本人确认基线 A/B/C |
+| 阈值改前/改后真实对比 | 第六节禁止 AI 代改；且副本未建，不能在 `E:\Pethome-GitHub` 原目录跑 `npm install`/`npm run dev` | 副本建立后本人执行 |
+| 浏览器实测 `/community` | 同上（未启动 `next dev`） | 本人执行 |
+| `git add` / `commit` / `push` | 第八节要求先看 `status`+`diff` 并等确认 | 已准备，等确认 |
+| 同伴反馈 | 尚未发给同伴 | 待填：反馈人、反馈内容、据此修改项 |
+
+**同伴反馈区（待填）**
+
+- 反馈人：
+- 反馈时间：
+- 反馈要点：
+- 据此修改：
+
+---
+
+### 附：本周最有价值的三条真实发现
+
+1. `E:\Pethome-GitHub` 不是独立仓库，而是 `E:\client` 的链接 worktree —— 「工作区干净」和「分支完整」是两件事，必须分别验证。
+2. 社区页在后端挂掉时会静默回落到写死的假数据，页面照样「正常」——这类回落会掩盖线上故障；同时假数据日期已过期近两年，使三个时间分支全部退化为死代码。
+3. cmd.exe 的 `%ERRORLEVEL%` 提前展开会制造「命令成功」的假绿，全局 Python 里恰好存在的同名包会掩盖依赖缺失——两处都必须在干净环境里复核才能拿到真话。

@@ -1,0 +1,6 @@
+# 走失宠物搜索半径估算脚本的运行时依赖（仅直接依赖，传递依赖由 pip 自动解析）
+# 精确版本来自本目录 .venv 内 `python -m pip freeze` 的实测输出，
+# 解析环境：Python 3.14.6 / pip 26.1.2 / Windows 11 (win32)
+# 完整 freeze 记录见 ../evidence/experiment-log.md 第 6 步
+rich==15.0.0
+python-dateutil==4.0.0
