@@ -285,3 +285,78 @@ C:\> cd /d E:\server && git rev-parse --short HEAD && git status --short
 与任务开始时的 Git 快照及本文 §4 记录逐项一致。
 本节额外补齐了 §4 遗漏的一项：`E:\client` 的提交号为 `6990e61`（此前只记录了分支列表）。
 未跟踪文件清单均未增加条目，可确认整个过程中**未对三个原目录做任何写操作**。
+
+---
+
+## 7. 第三批证据提交推送后的复核（第四次）
+
+第三批证据以提交 `3adcfe7` 推送到课程仓库后，再次用只读命令复核课程仓库、副本与三个原目录。
+
+### 7.1 课程仓库推送结果
+
+```text
+C:\> git -C E:\human-ai-programming-labs rev-parse HEAD
+3adcfe7f8b479ea762e95ee85b59c2293116e005
+
+C:\> git -C E:\human-ai-programming-labs push origin main
+To github.com:shuangrui666/human-ai-programming-labs.git
+   0835ed6..3adcfe7  main -> main
+（Exit Code 0）
+
+C:\> git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
+3adcfe7f8b479ea762e95ee85b59c2293116e005        refs/heads/main
+（Exit Code 0）
+
+C:\> git -C E:\human-ai-programming-labs status --short --untracked-files=all
+（无输出）
+```
+
+远端 `refs/heads/main` 与本地 `HEAD` 的完整 40 位提交号逐字符相同，
+且 `--untracked-files=all` 的工作区也为空，说明第三批**没有漏提交的文件**。
+
+### 7.2 课程副本未被波及
+
+```text
+C:\> cd /d E:\Pethome-Course-Work
+C:\> git rev-parse --short HEAD
+d96d1e2
+C:\> git branch --show-current
+course/week01
+C:\> git status --short
+（无输出）
+```
+
+结论与 §6.2 相同：副本仍停在基线 `d96d1e2` + `course/week01`，工作区干净，
+**第 173 行的阈值参数仍未修改**。
+
+### 7.3 三个原目录零改动（第四次复核）
+
+```text
+C:\> cd /d E:\Pethome-GitHub && git rev-parse --short HEAD && git status --short
+d96d1e2
+?? docs/audit/
+?? server/build-errors.txt
+?? server/dist/
+?? server/node_modules/
+
+C:\> cd /d E:\client && git rev-parse --short HEAD && git branch --show-current && git status --short
+6990e61
+pethome-clean
+（无输出）
+
+C:\> cd /d E:\server && git rev-parse --short HEAD && git status --short
+2eb94e5
+?? CODE_REVIEW_REPORT.md
+```
+
+与起始 Git 快照、§4、§6.3 逐项一致，未跟踪条目未增未减，
+可确认第三批提交与推送期间**仍未对三个原目录做任何写操作**。
+
+> **说明（时间与归属，务必如实交代）**：
+> - 本节内容本身属于**第四批**改动，写入时尚未提交，必须经本人授权后才能提交。
+> - 7.3 的复核输出是在写入本节**之前**执行的，因此它反映的是"第三批已推送、第四批尚未开始改动课程仓库"
+>   那一刻的状态；第四批只改课程仓库里的 Markdown，不改本副本任何文件。
+> - 7.1 中各命令的输出采集时刻并不相同，需分开读：`git push` 那行是**当时推送那一刻**的真实回显；
+>   `git ls-remote` 是**之后重新执行**的，返回值与推送那一刻一致；
+>   `git status --short --untracked-files=all` 的无输出，是**第四批开始改动之前**抓取的。
+>   三者不是同一条命令行的同一次输出。

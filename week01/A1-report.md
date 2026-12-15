@@ -309,6 +309,64 @@ git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scri
   → .gitignore:2:.venv/    week01/experiment/.venv/Scripts/python.exe
 ```
 
+**第三批的提交前审阅、提交、推送与远端核实（经本人逐次授权）**：
+
+提交前先把完整改动导出成文件交本人逐行审阅（导出文件在课程仓库之外，故不进快照）：
+
+```text
+E:\pethome-labs-tmp\week01-batch3-diff.txt        BYTES=12833
+```
+
+该文件在补写报告内容的过程中被重新导出过四次，大小依次是
+9161 → 10732 → 11952 → 12833 字节；最终提交的是最后一次导出。
+
+本人审阅并明确授权后执行提交，真实输出：
+
+```text
+git -C E:\human-ai-programming-labs add week01/A1-report.md week01/README.md week01/evidence/04-course-copy-verification.md
+git -C E:\human-ai-programming-labs diff --cached --numstat
+  77   2   week01/A1-report.md
+  1    1   week01/README.md
+  61   0   week01/evidence/04-course-copy-verification.md
+git -C E:\human-ai-programming-labs commit -m "docs(week01): record batch-2 push verification and honest scan corrections"
+  3 files changed, 139 insertions(+), 3 deletions(-)
+```
+
+`77+1+61 = 139`、`2+1+0 = 3`，与 `numstat` 逐行相加完全吻合，说明提交内容就是审阅过的那三个文件、没有多余文件混入。
+
+> 提醒一处容易看错的地方：这一批（按提交顺序是**第三批**）的提交说明里写的是 `batch-2`，
+> 因为该批正文记录的正是**第二批**的推送核实与扫描纠错。批次序号与提交说明描述的对象不同，不矛盾。
+
+提交号与推送：
+
+```text
+git -C E:\human-ai-programming-labs rev-parse HEAD
+  3adcfe7f8b479ea762e95ee85b59c2293116e005
+git -C E:\human-ai-programming-labs push origin main          Exit Code 0
+  0835ed6..3adcfe7  main -> main
+```
+
+向 GitHub 直接取回远端真实提交号（不读本地缓存）来核实推送是否真被接受：
+
+```text
+git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main   Exit Code 0
+  3adcfe7f8b479ea762e95ee85b59c2293116e005  refs/heads/main
+```
+
+远端返回值与本地 `HEAD` **逐字符一致**，这是「GitHub 已接受第三批」最硬的证据。
+提交后再查工作区，输出为空，说明没有漏提交的文件：
+
+```text
+git -C E:\human-ai-programming-labs status --short --untracked-files=all
+  （空）
+```
+
+> **如实说明当前状态**：记录本段内容（以及下面 §8、§10 与 `README.md` 的状态表更新、
+> `evidence/04` 的第四次只读复核）本身又是一次新的改动，**是第四批**，
+> 截至写这段时**尚未 `git add`、尚未提交**。它必须再走一遍「扫描 + numstat + status +
+> 导出完整 diff 交本人审阅 → 本人授权 → 提交 → 推送 → `ls-remote` 核实」的完整流程，
+> 我不会因为前三批已授权就自行提交这一批。
+
 ## 8. AI 参与的部分
 
 - 执行全部只读审计命令并把原始输出整理成 `evidence/01`、`02`。
@@ -316,7 +374,7 @@ git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scri
 - 在 PetHome 里做候选搜索、给出三个候选的淘汰负证据、定位到第 173 行阈值，并计算 696–702 天证明改前分支为死代码。
 - 在选定基线后执行克隆建副本、创建 `course/week01`、逐项核对并把原始输出写进 `evidence/04-course-copy-verification.md`；发现 `postcss.config.js` 缺口后先查证是基线既有缺失，**未擅自补建**。
 - 起草本文件与 `week01/README.md`、`evidence/03-parameter-analysis.md`；检查并落地课程仓库 `.gitignore`。
-- 经本人明确授权后，对**课程仓库**执行 `git commit` 与 `git push origin main`（`6670dbc`、`0835ed6` 两批），每次提交前导出并审阅完整 `git diff`、做凭据扫描。
+- 经本人明确授权后，对**课程仓库**执行 `git commit` 与 `git push origin main`（`6670dbc`、`0835ed6`、`3adcfe7` 三批），每次提交前导出并审阅完整 `git diff`、做凭据扫描，每次推送后用 `git ls-remote` 向 GitHub 取回远端真实提交号核实。
 - **未做**：未修改任何 PetHome 源码（含副本）；未在原三仓库做任何写操作；未 `npm install` / `npm run dev`；未在浏览器实测。
 
 ## 9. 本人必须亲自完成的部分
@@ -332,7 +390,7 @@ git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scri
 | 未完成项 | 原因 | 下一步 |
 | --- | --- | --- |
 | ~~PetHome 课程副本创建~~ | **已完成**：基线 A 已确认，副本 `E:\Pethome-Course-Work` 已建立，7 项核对全通过（见 `evidence/04`） | — |
-| ~~`git add` / `commit` / `push`~~ | **已完成两批**：`6670dbc`、`0835ed6` 均在本人授权后提交并推送，两次都用 `git ls-remote` 向 GitHub 取回远端真实提交号核实；原三仓库零改动 | 待第六节实测证据产生后再提交第三批 |
+| ~~`git add` / `commit` / `push`~~ | **已完成三批**：`6670dbc`、`0835ed6`、`3adcfe7` 均在本人逐次授权后提交并推送，每次都先用 `-f 模式文件` 扫描凭据、导出完整 `git diff` 交本人审阅，推送后都用 `git ls-remote` 向 GitHub 取回远端真实提交号核实（第三批远端 = `3adcfe7f8b479ea762e95ee85b59c2293116e005` = 本地 `HEAD`）；原三仓库零改动 | 记录第三批结果的这批改动（本文件 §7/§8/§10、`README.md`、`evidence/04` §7）是**第四批，尚未提交**，需本人另行授权 |
 | 阈值改前/改后真实对比 | 第六节禁止 AI 代改参数；`npm install` / `npm run dev` 需本人执行 | 本人在副本内改 173 行并运行 |
 | 浏览器实测 `/community` | 同上（未启动 `next dev`） | 本人执行 |
 | `postcss.config.js` 缺失的影响 | 基线既有缺口，未擅自补建 | 本人运行 `npm run dev` 时观察是否有 Tailwind/PostCSS 报错，再决定如何处理 |
