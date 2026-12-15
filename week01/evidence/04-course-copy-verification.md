@@ -224,3 +224,64 @@ pethome-clean
 - 三个原目录经命令复核**零改动**。
 - 唯一异常是 `postcss.config.js` 缺失，已证实为基线既有状态，**未擅自补建**；
   其对构建的实际影响需在副本内实测 `npm install` + `npm run build` 后才能定论。
+
+---
+
+## 6. 第二批证据提交推送后的复核
+
+第二批证据以提交 `0835ed6` 推送到课程仓库后，重新用只读命令复核副本与原三目录。
+
+### 6.1 课程仓库推送结果（唯一允许推送的仓库）
+
+```text
+C:\> git -C E:\human-ai-programming-labs push origin main
+To github.com:shuangrui666/human-ai-programming-labs.git
+   6670dbc..0835ed6  main -> main
+（Exit Code 0）
+
+C:\> git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
+0835ed6665d19ef539707a9f560fd2a4d1cca114        refs/heads/main
+（Exit Code 0）
+```
+
+`ls-remote` 是**直接向 GitHub 查询**远端分支当前指向的提交号，不读本地缓存，
+因此"远端返回值 = 本地 HEAD（`0835ed6`）"是推送被 GitHub 接受的最直接证据。
+
+### 6.2 课程副本未被波及
+
+```text
+C:\> cd /d E:\Pethome-Course-Work
+C:\> git rev-parse --short HEAD
+d96d1e2
+C:\> git branch --show-current
+course/week01
+C:\> git status --short
+（无输出）
+```
+
+副本仍停在基线 `d96d1e2` + 课程分支 `course/week01`，工作区干净，
+说明**第 173 行的阈值参数至今仍未修改**，第六节的动手步骤尚未执行。
+
+### 6.3 三个原目录零改动（第三次复核）
+
+```text
+C:\> cd /d E:\Pethome-GitHub && git rev-parse --short HEAD && git status --short
+d96d1e2
+?? docs/audit/
+?? server/build-errors.txt
+?? server/dist/
+?? server/node_modules/
+
+C:\> cd /d E:\client && git rev-parse --short HEAD && git branch --show-current && git status --short
+6990e61
+pethome-clean
+（无输出）
+
+C:\> cd /d E:\server && git rev-parse --short HEAD && git status --short
+2eb94e5
+?? CODE_REVIEW_REPORT.md
+```
+
+与任务开始时的 Git 快照及本文 §4 记录逐项一致。
+本节额外补齐了 §4 遗漏的一项：`E:\client` 的提交号为 `6990e61`（此前只记录了分支列表）。
+未跟踪文件清单均未增加条目，可确认整个过程中**未对三个原目录做任何写操作**。

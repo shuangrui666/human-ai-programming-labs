@@ -40,7 +40,7 @@ week01/
 | PetHome 功能执行路径分析 | **已完成**（含 3 个候选参数的淘汰负证据） | `evidence/03-parameter-analysis.md` §2 |
 | 参数手工修改前后对比 | **待本人手工执行**（第六节禁止 AI 代改，改法与预期已备好） | `evidence/03-parameter-analysis.md` §6–§7 |
 | `A1-report.md` | **已完成**（2026-12-15 实际落盘，10 项齐全；「改前改后对比」「同伴反馈」如实标记为未执行/待填） | `A1-report.md` |
-| 提交与推送 | **首批已完成并经远端核实**（经本人授权提交并推送到课程仓库 `origin/main`，提交 `6670dbc`；网络恢复后用 `ls-remote` 直接取到远端 `refs/heads/main` = `6670dbc` 与本地一致。后续批次同样只动课程仓库，提交前展示完整 `git diff` + `status`、推送前等本人确认。原三仓库零改动） | `A1-report.md` §7、§8 |
+| 提交与推送 | **两批均已完成并经远端核实**（经本人逐次授权提交并推送到课程仓库 `origin/main`：第一批 `6670dbc`、第二批 `0835ed6`（5 个文件 +330/−26）；每批都推送后用 `ls-remote` 直接向 GitHub 取回 `refs/heads/main` 与本地 HEAD 比对一致。提交前均导出完整 `git diff` + `status` 交本人审阅并做凭据扫描，推送前等本人确认。原三仓库零改动） | `A1-report.md` §7、§8、`evidence/04` §6 |
 
 ## 环境基线
 

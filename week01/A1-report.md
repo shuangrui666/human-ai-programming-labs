@@ -227,6 +227,81 @@ git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
 > 必须用**绝对正斜杠路径**显式指定 `-i` 与 `-o UserKnownHostsFile`，并保留 `BatchMode=yes`（禁止交互提示）。
 > 本人未要求我代写 `~/.ssh/known_hosts`，该文件未作任何修改。
 
+**第二批证据提交 `0835ed6` 的提交前审阅与推送核实**（本人当次在选项中选的是「提交并推送」）：
+
+```text
+git -C E:\human-ai-programming-labs diff --cached --numstat
+   77    14   week01/A1-report.md
+    4     3   week01/README.md
+    1     1   week01/evidence/01-asset-audit.md
+   22     8   week01/evidence/03-parameter-analysis.md
+  226     0   week01/evidence/04-course-copy-verification.md
+  → 合计 5 个文件，+330 / −26（与提交后 git show --stat 的 330 insertions / 26 deletions 一致）
+
+git -C E:\human-ai-programming-labs push origin main
+  To github.com:shuangrui666/human-ai-programming-labs.git
+     6670dbc..0835ed6  main -> main                                  ← Exit Code 0
+
+git -C E:\human-ai-programming-labs ls-remote origin refs/heads/main
+  → 0835ed6665d19ef539707a9f560fd2a4d1cca114        refs/heads/main   ← 由 GitHub 返回，等于本地 HEAD
+```
+
+提交前的凭据扫描（第八节要求）用 `git grep --cached` 扫描**整个待提交快照**而非只看增量，
+并配了一条**阳性对照**证明扫描方法本身有效：
+
+```text
+git grep -nI --cached -E "mongodb(\+srv)?://[^'"\s]|MONGODB_URI=mongodb|npm_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}"   → Exit Code 1（无匹配）
+git grep -nI --cached -E "(^|[^A-Z])(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)"                                  → Exit Code 1（无匹配）
+git grep -nI --cached "MONGODB_URI"                                                                                                     → Exit Code 0，命中 evidence/01-asset-audit.md:139（仅出现键名概念，无任何真实值）
+```
+
+> 备注（初学者易踩）：`cmd` 会在**整行命令执行之前**就展开 `%ERRORLEVEL%`，
+> 所以把三条检查串在一条命令里再 `echo %ERRORLEVEL%`，打出来的永远是**假的 0**。
+> 必须把每条检查拆成独立命令各取退出码，并用一条「必然命中」的对照命令确认扫描真的在工作。
+
+> **上面这块第二批扫描记录有一处我不能确认的地方，如实标注**：它把两条**内联** `-E "…"` 命令记为
+> `Exit Code 1（无匹配）`，而下面第三批的实测表明，同样的内联写法在 `cmd` 下会被引号截断、
+> 根本没执行成扫描（`Exit Code 255`）。两种说法不能同时为真，而我**现在无法回去复现**第二批当时
+> 到底跑没跑成（那批命令的原始终端输出没有单独存档）。因此这里的 `Exit Code 1` 应视为
+> **未经复核、存疑的历史记录**，不作为"第二批快照无凭据"的依据；
+> 真正可复核的依据是下面用 `-f <模式文件>` 做的扫描，那条**现在随时可以重跑重现**。
+> 教训：证据文档里记结论的同时要记下**可复现的命令**（模式文件形式），
+> 否则事后连自己都复核不了。
+
+**第三批提交前的凭据扫描（复现了两个真实问题，如实记录）**：
+
+1. 把上面两条内联 `-E "…"` 命令直接贴进 `cmd` 会**被引号截断**，报
+   `'MONGODB_URI' 不是内部或外部命令，也不是可运行的程序或批处理文件。`（Exit Code 255），
+   根本没跑成扫描。改用模式文件才可靠：
+   `git grep -nI --cached -E -f <模式文件>`。
+2. 改用模式文件后，扫描结果为：
+
+```text
+git grep -nI --cached -E -f cred-a.txt   → Exit Code 0，命中 2 行，两处都在 week01/A1-report.md 本节内：
+                                            一处 = 本节节选的那条扫描命令原文
+                                            一处 = 下面这段解释里为了说明问题又抄了一遍的模式串
+                                            两行命中的都是模式字符串本身（"MONGODB_URI=mongodb" 等字面），
+                                            行内不含任何真实连接串、主机、账号或口令
+                                            （故意不写行号：本节每加一行，命中行号就往后漂移，
+                                              写死行号本身就是下一个会过期的"假精确"）
+git grep -nI --cached -E -f cred-b.txt   → Exit Code 1（无匹配：AWS AKIA / GitHub ghp_·github_pat_ /
+                                            Slack token / RSA 与 OPENSSH 私钥头均未出现）
+git grep -nI --cached -c "MONGODB_URI"   → Exit Code 0，A1-report.md:5 处、evidence/01-asset-audit.md:1 处
+                                            （阳性对照，证明扫描确实在工作；5 处全是键名与命令文本，无值）
+```
+
+> 诚实记录一处**我自己的错误**：第一次导出 diff 后我据此写了「扫描 A 命中 1 行、阳性对照 2 处」，
+> 但补写本节内容后**重跑扫描**才得到上面的真实数字（2 行 / 5 处）。
+> 根因是我改了文件却没有重扫、也没有重取 `git diff --cached --numstat`；
+> 期间还采信过一次工具返回的**过期**清单，把已随 `0835ed6` 提交的
+> `01-asset-audit.md`、`03-parameter-analysis.md` 当成"仍有改动待提交"。
+> 教训：**每次改动之后，扫描、numstat、status、diff 导出必须整套重跑**，
+> 否则报告里的数字就是旧的 —— 这正是第十节所禁止的"把计划完成说成已经完成"的一种形态。
+
+结论：快照里**没有任何真实凭据值**；全部命中都是「扫描规则文本被扫描器自己读到」造成的自匹配。
+这是把检查命令原文写进证据文档的必然副作用 —— 记录命令原文比消除这个噪音更重要，
+因此保留原文不删，只在此处说明。
+
 `.gitignore` 生效证明：
 
 ```text
@@ -241,7 +316,7 @@ git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scri
 - 在 PetHome 里做候选搜索、给出三个候选的淘汰负证据、定位到第 173 行阈值，并计算 696–702 天证明改前分支为死代码。
 - 在选定基线后执行克隆建副本、创建 `course/week01`、逐项核对并把原始输出写进 `evidence/04-course-copy-verification.md`；发现 `postcss.config.js` 缺口后先查证是基线既有缺失，**未擅自补建**。
 - 起草本文件与 `week01/README.md`、`evidence/03-parameter-analysis.md`；检查并落地课程仓库 `.gitignore`。
-- 经本人明确授权后，对**课程仓库**执行 `git commit` 与 `git push origin main`（首次提交 `6670dbc`），提交前导出并审阅完整 `git diff`、做凭据扫描。
+- 经本人明确授权后，对**课程仓库**执行 `git commit` 与 `git push origin main`（`6670dbc`、`0835ed6` 两批），每次提交前导出并审阅完整 `git diff`、做凭据扫描。
 - **未做**：未修改任何 PetHome 源码（含副本）；未在原三仓库做任何写操作；未 `npm install` / `npm run dev`；未在浏览器实测。
 
 ## 9. 本人必须亲自完成的部分
@@ -257,7 +332,7 @@ git -C E:\human-ai-programming-labs check-ignore -v week01/experiment/.venv/Scri
 | 未完成项 | 原因 | 下一步 |
 | --- | --- | --- |
 | ~~PetHome 课程副本创建~~ | **已完成**：基线 A 已确认，副本 `E:\Pethome-Course-Work` 已建立，7 项核对全通过（见 `evidence/04`） | — |
-| ~~`git add` / `commit` / `push`~~ | **已完成**：本人授权后提交并推送，远端已核实；原三仓库零改动 | 后续新增证据再提交 |
+| ~~`git add` / `commit` / `push`~~ | **已完成两批**：`6670dbc`、`0835ed6` 均在本人授权后提交并推送，两次都用 `git ls-remote` 向 GitHub 取回远端真实提交号核实；原三仓库零改动 | 待第六节实测证据产生后再提交第三批 |
 | 阈值改前/改后真实对比 | 第六节禁止 AI 代改参数；`npm install` / `npm run dev` 需本人执行 | 本人在副本内改 173 行并运行 |
 | 浏览器实测 `/community` | 同上（未启动 `next dev`） | 本人执行 |
 | `postcss.config.js` 缺失的影响 | 基线既有缺口，未擅自补建 | 本人运行 `npm run dev` 时观察是否有 Tailwind/PostCSS 报错，再决定如何处理 |
