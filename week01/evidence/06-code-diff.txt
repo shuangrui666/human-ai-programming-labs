@@ -1,0 +1,17 @@
+﻿PetHome Week 01 - Parameter Change
+
+File: app/community/page.tsx
+Function: formatDate()
+Line: 173
+
+Before:
+if (days < 7)
+
+After:
+if (days < 800)
+
+Purpose:
+Change the relative-date display threshold from 7 days to 800 days.
+
+Verification:
+The Git diff confirmed that only the threshold value changed.
