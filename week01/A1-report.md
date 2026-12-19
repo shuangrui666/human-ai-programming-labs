@@ -50,7 +50,7 @@
 | C4 | 微实验必须在干净环境复现真实 `ModuleNotFoundError`，且独立复验 | `evidence/experiment-log.md` §2、§7 | ✅ 达成 |
 | C5 | 依赖声明后能运行成功，并记录真实版本与输出 | `evidence/experiment-log.md` §3–§6 | ✅ 达成 |
 | C6 | 阈值参数有明确文件/变量/调用关系/预期行为 | `evidence/03-parameter-analysis.md` §1–§3 | ✅ 达成 |
-| C7 | 改前/改后**真实运行对比** | `evidence/03-parameter-analysis.md` §7 表格 | ❌ **未完成**（须由本人手工改并实测，见 §6、§10） |
+| C7 | 改前/改后**真实运行对比** | `evidence/03-parameter-analysis.md` §7；`evidence/07-runtime-verification.png` | 🟡 **部分完成**：本人已手工将阈值从 7 改为 800，并在 2026-12-18 浏览器实测至少一条帖子显示“700天前”；但没有修改前的浏览器实测记录，也未逐条核验全部 7 条帖子，故不能宣称完整的改前/改后对照已完成。 |
 | C8 | 真实凭据不进入仓库 | `git ls-files "*.env"` 三仓库均空；`.gitignore` 生效证明 | ✅ 达成 |
 | C9 | 提交前展示 `git status` + `git diff`，推送前等本人确认 | 第八节 | ✅ 达成（首次提交 `6670dbc` 前导出完整 diff 至 `E:\pethome-labs-tmp\week01-precommit-diff.txt` 并审阅；推送结果最终由网络恢复后的 `ls-remote` 直接取到远端真实值核实为 `6670dbc`，中途一次复核遇 SSH 连接被重置、曾改用本地 `refs/remotes/origin/main` 佐证，全过程见 §7） |
 | C10 | 副本隔离：不带入旧 `.git` Worktree 元数据、不动原三目录 | `evidence/04-course-copy-verification.md` | ✅ 达成（`--git-common-dir` = `.git`，`.git\worktrees` 不存在，原三目录 HEAD 与 status 复核无变化） |
@@ -166,17 +166,34 @@ HEAD `d96d1e2a02ef2021f2d80f5e249c99c897dc9f20`；`--show-toplevel` = `E:/Pethom
 
 **淘汰掉的三个候选（负证据）**：`zizhuang-liumang-module.tsx` 的 `progressColor` 进度阈值——全仓库无 import，是孤儿组件，改了看不见；后端 `$maxDistance` 半径——前端不消费该参数且失败回落假数据；`app/adoption/create/page.tsx:57` 理由最少 10 字——位于「必须先选中宠物」之后，无后端时宠物列表为空，永不可达。
 
-## 6. 参数手工修改前后对比 —— **待本人执行**（副本已就绪）
+## 6. 参数手工修改前后对比 —— **修改与修改后验证已完成，改前实测不完整**
 
-- 已完成：修改位置（副本内 `E:\Pethome-Course-Work\app\community\page.tsx` 第 173 行，与源目录行号一致）、原始值（`7`）、建议值（`800`）、预期行为、逐步操作、回滚方式、测试输入与预期，全部写在 `evidence/03-parameter-analysis.md` §5–§7。
-- **改前预期**（有计算依据）：`mockPosts` 的 7 条 `createdAt` 为 2025-01-12~18，距 2026-12-15 为 696~702 天，全部 ≥ 7 → 7 张卡片都显示 `1月18日`…`1月12日`，第 171/172/173 行是死代码。
-- **改后预期**：阈值改 800 → 7 张卡片全改显「696天前」…「702天前」。
-- **实测显示：待填**（对比表在 `03-parameter-analysis.md` §7）。
-- 按第六节约束，AI **没有代替本人修改任何 PetHome 代码**，改由本人手工执行。
+- **修改文件**：课程副本 `E:\Pethome-Course-Work\app\community\page.tsx`。
+- **修改位置**：`formatDate()` 中的相对时间阈值。
+- **修改前**：`if (days < 7) return `${days}天前``。
+- **修改后**：`if (days < 800) return `${days}天前``。
+- **执行者**：本人在 VS Code 中手工修改并保存；AI 没有代替本人修改 PetHome 源码。
+- **修改后真实观察**：2026-12-18 在课程副本启动前端并打开 `/community`，浏览器中实际看到一条帖子显示“700天前”。运行截图：`week01/evidence/07-runtime-verification.png`。
+- **改前情况**：此前根据 `mockPosts` 的 `createdAt` 日期计算过理论结果，但没有保存修改前浏览器实测截图。因此理论推算不能冒充改前实测。
+- **验证范围限制**：当前有一条帖子显示“700天前”的真实观察；尚未逐条记录 7 条卡片，也未完成分类切换检查。因此本项只能判定为**部分完成**。
+- **差异证据说明**：`week01/evidence/06-code-diff.txt` 是整理的修改说明，不是原始 `git diff` 输出，不能把它称为 Git 原始差异记录。
+- 更完整的参数分析、候选参数淘汰及测试预期见 `evidence/03-parameter-analysis.md`。
 
 ## 7. 真实验证（做了哪些检查）
 
-只读审计（对原三目录零改动）：
+### 7.1 2026-12-18：课程副本前端运行与浏览器验证
+
+以下是本次新增的实际操作记录，不回写成 2026-12-15 当天已经完成的事项：
+
+- 在 `E:\Pethome-Course-Work` 执行 `npm ci`，安装成功，输出显示 added 486 packages。
+- npm 同时报告 19 项 vulnerabilities（6 moderate、11 high、2 critical）。本次没有执行 `npm audit fix` 或 `npm audit fix --force`，也没有批准 `unrs-resolver` 安装脚本。
+- 启动时发现 3000 端口由原 PetHome 主项目的开发服务器 PID 35380 占用；经本人明确同意后停止该开发服务器，再启动课程副本。没有修改原项目源码。
+- 在课程副本执行 `npm run dev`，Next.js 14.2.5 启动成功，地址为 `http://localhost:3000`。
+- 浏览器打开 `/community`，实际看到一条帖子时间显示“700天前”。截图保存在 `week01/evidence/07-runtime-verification.png`。
+- 本次验证证明修改后的阈值路径至少对一条实际渲染的帖子生效；不代表 7 条帖子均已逐条核验，也不构成修改前浏览器实测。
+
+
+只读审计（原三目录无任何已跟踪文件被改动；工作区另有早于本次作业的既有未跟踪产物，时间戳为 2026-10-29 至 2026-11-28，本次作业未新增或修改其中任何一项）：
 
 ```text
 git -C E:\Pethome-GitHub rev-parse --git-common-dir            → E:/client/.git/worktrees/Pethome-GitHub
@@ -188,6 +205,8 @@ git -C E:\Pethome-GitHub ls-files .next                                 → 0 �
 ```
 
 微实验：见 §4（干净 venv 失败 → 安装 → 成功 + 一次性 venv 独立复验 + 退出码复核）。
+
+课程副本前端运行与浏览器实测：见本节 §7.1；截图 `evidence/07-runtime-verification.png`。
 
 副本隔离性与提交推送验证：
 
@@ -369,32 +388,37 @@ git -C E:\human-ai-programming-labs status --short --untracked-files=all
 
 ## 8. AI 参与的部分
 
-- 执行全部只读审计命令并把原始输出整理成 `evidence/01`、`02`。
-- 写微实验脚本、跑失败/安装/成功/独立复验，逐条把真实输出写进 `evidence/experiment-log.md`。
-- 在 PetHome 里做候选搜索、给出三个候选的淘汰负证据、定位到第 173 行阈值，并计算 696–702 天证明改前分支为死代码。
-- 在选定基线后执行克隆建副本、创建 `course/week01`、逐项核对并把原始输出写进 `evidence/04-course-copy-verification.md`；发现 `postcss.config.js` 缺口后先查证是基线既有缺失，**未擅自补建**。
-- 起草本文件与 `week01/README.md`、`evidence/03-parameter-analysis.md`；检查并落地课程仓库 `.gitignore`。
-- 经本人明确授权后，对**课程仓库**执行 `git commit` 与 `git push origin main`（`6670dbc`、`0835ed6`、`3adcfe7` 三批），每次提交前导出并审阅完整 `git diff`、做凭据扫描，每次推送后用 `git ls-remote` 向 GitHub 取回远端真实提交号核实。
-- **未做**：未修改任何 PetHome 源码（含副本）；未在原三仓库做任何写操作；未 `npm install` / `npm run dev`；未在浏览器实测。
+- 执行前期只读审计命令并整理 `evidence/01`、`02`，以及终端微实验的失败、安装、成功和独立复验记录。
+- 在 PetHome 中搜索候选参数、分析调用路径、淘汰不可见或不可达的候选，并计算 mock 数据日期对应的理论天数。
+- 在本人确认基线 A 后，协助建立课程副本、核对副本隔离性并整理证据。
+- 分析阈值修改方案，提供操作指导，并协助整理 `evidence/03-parameter-analysis.md`、本报告及其他课程记录。
+- 根据本人提供的实际执行结果，协助整理 2026-12-18 的运行验证记录；运行截图由本人实际操作浏览器取得。
+- 经本人明确授权后，对**课程仓库**执行此前记录的三批 `git commit` 与 `git push`；各批次的审阅、凭据扫描和远端核实情况保留在本报告历史记录中。
+- **未做**：没有代替本人手工修改 `E:\Pethome-Course-Work` 中的 PetHome 源码；没有修改原三套 PetHome 资产；没有执行本次 A1 报告更新后的 `git add`、`commit` 或 `push`。
 
-## 9. 本人必须亲自完成的部分
+## 9. 本人实际完成与仍需亲自完成的部分
 
-1. ~~从 `02-baseline-decision.md` 的 A/B/C 中确认课程副本基线~~ —— **已完成**：本人选定 A（`pethome-main-sync-20261115` / `d96d1e2`）并给出 7 条克隆要求，副本已按此建立并核对。
-2. 手工修改阈值参数（在副本里 `Ctrl+G` → 173 → 把 `7` 改成 `800` → 保存），并记录改前/改后真实显示。
-3. 在副本里运行 `npm install` / `npm run dev`，抄录 7 张卡片时间文本，填写 `03-parameter-analysis.md` §7 对比表。
-4. 审阅每次提交的 `git status` 与 `git diff`，决定是否提交、是否推送。
-5. 向同伴提交本报告并取得反馈（见 §10）。
+1. ~~从 `02-baseline-decision.md` 的 A/B/C 中确认课程副本基线~~ —— **已完成**：本人选定 A（`pethome-main-sync-20261115` / `d96d1e2`），副本建立并完成隔离核对。
+2. ~~手工修改阈值参数~~ —— **已完成**：本人在课程副本中将 `app/community/page.tsx` 的阈值从 `7` 改为 `800` 并保存。
+3. ~~启动课程副本并进行至少一次浏览器验证~~ —— **已完成**：本人执行 `npm ci`、`npm run dev`，打开 `/community`，观察到一条帖子显示“700天前”；截图见 `evidence/07-runtime-verification.png`。
+4. **改前/改后完整实测对照仍未完成**：没有修改前浏览器实测记录；也没有逐条记录全部 7 张卡片。
+5. **分类切换检查仍未完成**：尚未完成并留存证据。
+6. **同伴反馈仍未完成**：尚未提交给同伴并收集反馈。
+7. 审阅本轮报告与证据更新后的 Git 状态和差异；是否提交、是否推送由本人另行决定。本轮尚未执行 Git 写操作。
 
 ## 10. 未完成项与同伴反馈
 
-| 未完成项 | 原因 | 下一步 |
+| 未完成项 | 当前状态 / 原因 | 下一步 |
 | --- | --- | --- |
-| ~~PetHome 课程副本创建~~ | **已完成**：基线 A 已确认，副本 `E:\Pethome-Course-Work` 已建立，7 项核对全通过（见 `evidence/04`） | — |
-| ~~`git add` / `commit` / `push`~~ | **已完成三批**：`6670dbc`、`0835ed6`、`3adcfe7` 均在本人逐次授权后提交并推送，每次都先用 `-f 模式文件` 扫描凭据、导出完整 `git diff` 交本人审阅，推送后都用 `git ls-remote` 向 GitHub 取回远端真实提交号核实（第三批远端 = `3adcfe7f8b479ea762e95ee85b59c2293116e005` = 本地 `HEAD`）；原三仓库零改动 | 记录第三批结果的这批改动（本文件 §7/§8/§10、`README.md`、`evidence/04` §7）是**第四批，尚未提交**，需本人另行授权 |
-| 阈值改前/改后真实对比 | 第六节禁止 AI 代改参数；`npm install` / `npm run dev` 需本人执行 | 本人在副本内改 173 行并运行 |
-| 浏览器实测 `/community` | 同上（未启动 `next dev`） | 本人执行 |
-| `postcss.config.js` 缺失的影响 | 基线既有缺口，未擅自补建 | 本人运行 `npm run dev` 时观察是否有 Tailwind/PostCSS 报错，再决定如何处理 |
-| 同伴反馈 | 尚未发给同伴 | 待填：反馈人、反馈内容、据此修改项 |
+| ~~PetHome 课程副本创建~~ | **已完成**：基线 A 已确认，副本 `E:\Pethome-Course-Work` 已建立，7 项核对通过（见 `evidence/04`） | — |
+| ~~阈值手工修改~~ | **已完成**：本人已将阈值从 `7` 改为 `800` | — |
+| ~~课程副本前端启动与至少一次浏览器验证~~ | **已完成**：2026-12-18 `npm ci`、`npm run dev` 成功；`/community` 实际看到一条帖子显示“700天前”，截图见 `evidence/07-runtime-verification.png` | — |
+| 改前/改后完整真实对比 | **部分完成**：改后至少一条帖子有真实观察；改前没有浏览器实测记录，7 条帖子也未逐条核验 | 如仍有条件，可补做改前复测；逐条记录全部 7 条卡片 |
+| 分类切换检查 | 尚未完成 | 在 `/community` 完成分类切换并保存真实结果 |
+| `postcss.config.js` 缺失的影响 | 基线既有缺口；本次 `npm run dev` 已启动成功，但尚未单独验证 Tailwind/PostCSS 的完整构建影响 | 如需确认，另行执行适当的构建检查并记录输出 |
+| 同伴反馈 | 尚未发给同伴 | 待填：反馈人、反馈时间、反馈内容及据此修改项 |
+| 本轮文档更新的 Git 提交与推送 | **尚未执行**；此前三批提交历史不变，本轮不沿用旧授权 | 先审阅本轮完整差异，再由本人明确决定是否提交、推送 |
+
 
 **同伴反馈区（待填）**
 

@@ -191,7 +191,7 @@ C:\> findstr /N /C:"use client" /C:"formatDate(" /C:"createdAt:" app\community\p
 
 ---
 
-## 4. 三个原目录未被改动（克隆后复核）
+## 4. 三个原目录的已跟踪文件未见改动（克隆后复核）
 
 ```text
 === PETHOME-GITHUB ===
@@ -221,7 +221,7 @@ pethome-clean
 
 - 副本 `E:\Pethome-Course-Work` 为**独立完整仓库**，基线 `d96d1e2`，工作区干净，无 worktree 残留。
 - 课程分支 `course/week01` 仅存在于副本；`origin` 指向本地源目录，不会误推 GitHub。
-- 三个原目录经命令复核**零改动**。
+- 三个原目录经命令复核**无任何已跟踪文件被改动**；其工作区存在早于本次作业（2026-10-29 至 2026-11-28）的既有未跟踪产物（`??` 条目见 §4、§6.3、§7.3），本次作业未新增或修改其中任何一项。
 - 唯一异常是 `postcss.config.js` 缺失，已证实为基线既有状态，**未擅自补建**；
   其对构建的实际影响需在副本内实测 `npm install` + `npm run build` 后才能定论。
 
@@ -262,7 +262,7 @@ C:\> git status --short
 副本仍停在基线 `d96d1e2` + 课程分支 `course/week01`，工作区干净，
 说明**第 173 行的阈值参数至今仍未修改**，第六节的动手步骤尚未执行。
 
-### 6.3 三个原目录零改动（第三次复核）
+### 6.3 三个原目录无已跟踪文件改动（第三次复核）
 
 ```text
 C:\> cd /d E:\Pethome-GitHub && git rev-parse --short HEAD && git status --short
@@ -329,7 +329,7 @@ C:\> git status --short
 结论与 §6.2 相同：副本仍停在基线 `d96d1e2` + `course/week01`，工作区干净，
 **第 173 行的阈值参数仍未修改**。
 
-### 7.3 三个原目录零改动（第四次复核）
+### 7.3 三个原目录无已跟踪文件改动（第四次复核）
 
 ```text
 C:\> cd /d E:\Pethome-GitHub && git rev-parse --short HEAD && git status --short

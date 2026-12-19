@@ -25,6 +25,9 @@ week01/
 │   ├── 02-baseline-decision.md  课程副本基线判定与依据
 │   ├── 03-parameter-analysis.md PetHome 核心阈值参数分析与修改方案
 │   ├── 04-course-copy-verification.md 课程副本克隆后的七项核对记录
+│   ├── 05-code-change.png       参数修改代码截图
+│   ├── 06-code-diff.txt         参数修改差异说明
+│   ├── 07-runtime-verification.png 修改后运行验证截图
 │   └── experiment-log.md        终端微实验逐条真实记录
 └── A1-report.md                 第一周 A1 作业报告
 ```
@@ -38,9 +41,9 @@ week01/
 | 课程副本克隆 | **已完成**：`E:\Pethome-Course-Work`，分支 `course/week01`，七项核对全通过（HEAD `d96d1e2`、独立 `.git`、无 worktree 元数据、工作区干净、238 文件一致） | `evidence/04-course-copy-verification.md` |
 | Python 依赖微实验 | **已完成**（失败→修复→成功闭环，独立复验 2 次） | `evidence/experiment-log.md` |
 | PetHome 功能执行路径分析 | **已完成**（含 3 个候选参数的淘汰负证据） | `evidence/03-parameter-analysis.md` §2 |
-| 参数手工修改前后对比 | **待本人手工执行**（第六节禁止 AI 代改，改法与预期已备好） | `evidence/03-parameter-analysis.md` §6–§7 |
-| `A1-report.md` | **已完成**（2026-12-15 实际落盘，10 项齐全；「改前改后对比」「同伴反馈」如实标记为未执行/待填） | `A1-report.md` |
-| 提交与推送 | **三批均已完成并经远端核实**（经本人逐次授权提交并推送到课程仓库 `origin/main`：第一批 `6670dbc`、第二批 `0835ed6`（5 个文件 +330/−26）、第三批 `3adcfe7`（3 个文件 +139/−3）；每批都推送后用 `ls-remote` 直接向 GitHub 取回 `refs/heads/main` 与本地 HEAD 比对一致。提交前均导出完整 `git diff` + `status` 交本人审阅并做凭据扫描，推送前等本人确认。原三仓库零改动。**注**：记录第三批结果的这批改动属第四批，尚未提交，需本人另行授权） | `A1-report.md` §7、§8、§10、`evidence/04` §6、§7 |
+| 参数手工修改与修改后运行验证 | **部分完成**。本人已在课程副本中将阈值从 7 修改为 800。2026-12-18 启动前端并打开 `/community`，实际观察到至少一条帖子显示「700天前」。修改前没有浏览器实测记录，尚未逐条核验全部 7 条帖子，因此不能认定完整的改前/改后对比已完成。 | `evidence/03-parameter-analysis.md` §7、`evidence/05-code-change.png`、`evidence/06-code-diff.txt`、`evidence/07-runtime-verification.png` |
+| `A1-report.md` | **已完成**并于 2026-12-18 补充更新。原报告的 10 项内容已齐全；本次补充课程副本前端运行、浏览器实测和证据记录。改前浏览器实测及同伴反馈仍未完成，已如实标记。 | `A1-report.md` |
+| 提交与推送 | **前三批已提交并推送，其后的补充提交也已推送；最新一轮更新尚未提交**（前三批经本人逐次授权提交并推送到课程仓库 `origin/main`：第一批 `6670dbc`、第二批 `0835ed6`（5 个文件 +330/−26）、第三批 `3adcfe7`（3 个文件 +139/−3）；每批都推送后用 `ls-remote` 直接向 GitHub 取回 `refs/heads/main` 与本地 HEAD 比对一致。提交前均导出完整 `git diff` + `status` 交本人审阅并做凭据扫描，推送前等本人确认。原三仓库无任何已跟踪文件被改动；其工作区存在早于本次作业（2026-10-29 至 2026-11-28）的既有未跟踪产物，本次作业未新增或修改其中任何一项。前三批之后另有两次已推送的补充提交（按提交内容记为记录与证据补档，不计入交付批次）：`e4fc676`（2026-12-15，3 个文件 +136/−3）记录第三批推送核实及第四次只读复核；`5e28d75`（2026-12-18，2 个文件 +17 行，含 303796 字节 PNG 二进制）新增 `evidence/05-code-change.png` 与 `evidence/06-code-diff.txt`。**远端核实（2026-12-18）**：本地 HEAD 与 `origin/main` 均为 `5e28d75`，`git ls-remote origin refs/heads/main` 取回 `5e28d75`，两者一致。**尚未提交**：`A1-report.md`、`README.md`、`evidence/03-parameter-analysis.md` 的工作区修改，以及新增未跟踪文件 `evidence/07-runtime-verification.png`；需本人审阅并授权后方可提交） | `A1-report.md` §7、§8、§10、`evidence/04` §6、§7 |
 
 ## 环境基线
 
