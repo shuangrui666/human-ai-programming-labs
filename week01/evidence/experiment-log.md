@@ -254,3 +254,154 @@ ModuleNotFoundError: No module named 'rich'
 `main.py:15` 抛出 `ModuleNotFoundError`；写入 `requirements.txt`（`rich==15.0.0`、
 `python-dateutil==4.0.0`）并安装后，四组输入均按设计工作，且在另一个一次性干净 venv 中
 用 `requirements.txt` 完整复现了同一条"失败 → 修复"链路。
+
+---
+
+## 2026-12-18：输入边界修复与回归验证
+
+> 本节是**追加记录**，上面 0–10 节的内容一字未改。第 0–10 节记录的是 2026-12-15 依赖实验当时的
+> 真实状态，包含它暴露出的缺陷与失败结果（例如第 2 节的 `ModuleNotFoundError`、第 8.1 节那批
+> 不可信的 `[EXIT=0]` 回显），**不因下面的修复而回改**。本节出现的各项输入校验都是
+> **2026-12-18 才加进 `main.py` 的**，不是 2026-12-15 实验最初就具备的功能。
+
+### 1. 问题发现（修复前实际观察到）
+
+依赖实验跑完后，继续用边界输入试探同一个脚本，**修复前**真实观察到：
+
+| 输入 | 修复前实际观察到的行为 | 修复前退出代码 |
+|---|---|---|
+| `dog -1` | 被当作合法输入接受：`recommend_radius()` 里 `hours_lost <= 0` 分支命中，直接返回基准半径 `2.0`km，表格照常输出 | `0` |
+| `dog nan` | `float('nan')` 转换成功并一路流到半径公式，表格"推荐半径(km)"列输出 `nan` | `0` |
+| `dog inf` | 同上，推荐半径列输出 `inf` | `0` |
+| `dog -inf` | 被 `hours_lost <= 0` 当成"非正数"处理，返回基准半径 `2.0`km | `0` |
+| `dog 1000000` | 半径计算溢出，抛出未捕获异常并打印 traceback：`OverflowError: (34, 'Result too large')`，栈帧为 `main.py:41 recommend_radius` ← `main.py:62 main` | `1` |
+
+即：负数、NaN、正负无穷全部被静默接受并产出"看起来正常"的表格，超大数值直接崩栈；脚本自己
+"输入不合法 → `return 2`"的约定在这些输入上失效。
+
+（上表两个行号已用 `git show HEAD:week01/experiment/main.py` 复核过：第 41 行是
+`return round(species.base_radius_km * (RADIUS_GROWTH_PER_HOUR**hours_lost), 2)`，
+第 62 行是 `radius = recommend_radius(species, hours_lost)`。）
+
+### 2. 修改内容（本轮新增）
+
+**只修改 `week01/experiment/main.py` 一个文件**：
+
+1. 引入标准库 `math`（`import math`，不是第三方依赖）。
+2. 用 `math.isfinite()` 拒绝 NaN 与正负无穷，打印错误提示后返回退出代码 2。这一步必须单独做，
+   因为 `float('nan')` / `float('inf')` / `float('-inf')` 在 Python 里都是**合法**转换，
+   原有的 `except ValueError` 根本拦不住它们——这正是修复前 `nan`/`inf` 能跑通的原因。
+3. 拒绝负数（`hours_lost < 0` → 提示 + 退出代码 2），**允许 0**：第 5 节 CASE B 已确认
+   "0 小时 = 基准半径 0.3km"是设计行为，所以公式里的 `hours_lost <= 0` 分支保留原样，
+   现在专门用来服务合法的 0。
+4. 把 `recommend_radius(...)` 调用包进 `try / except OverflowError`，溢出时输出中文错误提示并
+   返回退出代码 2，不再把 traceback 抛给终端。
+5. 保留默认参数行为：不带走失时长时仍按 `"1"` 小时计算（`dog 1` 的原有行为不变）。
+6. 半径公式 `base_radius_km × 1.35 ** hours_lost`、日期基准 `date(2026, 12, 15)`、三种宠物类型、
+   Rich 表格输出、依赖版本**全部未改动**。
+7. **未**新增任何第三方依赖（`requirements.txt` 一个字节都没动）；**未**设置任何缺乏依据支持的
+   "最大走失时长"阈值——超大值交给浮点溢出本身判定，不做无依据的人为上限。
+
+真实 diff（`git diff -- week01/experiment/main.py`，`+18 / -3`）：
+
+```diff
+diff --git a/week01/experiment/main.py b/week01/experiment/main.py
+index c664375..46a343b 100644
+--- a/week01/experiment/main.py
++++ b/week01/experiment/main.py
+@@ -9,4 +9,5 @@
+ from __future__ import annotations
+
++import math
+ import sys
+@@ -53,12 +54,26 @@ def main(argv: list[str]) -> int:
+         return 2
+
++    hours_arg = argv[2] if len(argv) > 2 else "1"
+     try:
+-        hours_lost = float(argv[2]) if len(argv) > 2 else 1.0
++        hours_lost = float(hours_arg)
+     except ValueError:
+-        print(f"走失时长必须是数字，收到：{argv[2]!r}")
++        print(f"走失时长必须是数字，收到：{hours_arg!r}")
++        return 2
++    # float() 会把 nan/inf/-inf 一并解析成浮点数，必须用 isfinite 单独拦下，
++    # 否则它们会一路流到半径公式，产出 nan / inf 的推荐半径。
++    if not math.isfinite(hours_lost):
++        print(f"走失时长必须是有限数字，不接受 NaN 或无穷，收到：{hours_arg!r}")
++        return 2
++    if hours_lost < 0:
++        print(f"走失时长不能是负数，收到：{hours_arg!r}")
+         return 2
+
+     today = date(2026, 12, 15)
+-    radius = recommend_radius(species, hours_lost)
++    try:
++        radius = recommend_radius(species, hours_lost)
++    except OverflowError:
++        # 不设人为上限，交给浮点边界本身判定：溢出即拒绝。
++        print(f"走失时长 {hours_arg!r} 过大，半径计算溢出，请输入更小的走失时长")
++        return 2
+     due = next_vaccination_due(today, species.rabies_due_months)
+```
+
+### 3. 修复后回归测试
+
+每条命令**单独执行**，退出代码取该命令的真实退出码，不使用第 8.1 节已证明不可信的
+`& echo [EXIT=%ERRORLEVEL%]` 同行回显写法。运行解释器固定为项目 venv：
+`.venv\Scripts\python.exe main.py <参数>`。
+
+| 测试 | 预期退出代码 | 实际退出代码 | 结果 |
+|---|---|---|---|
+| `dog 3` | 0 | 0 | 通过 |
+| `cat 0` | 0 | 0 | 通过 |
+| `dog -1` | 2 | 2 | 通过 |
+| `dog nan` | 2 | 2 | 通过 |
+| `dog inf` | 2 | 2 | 通过 |
+| `dog -inf` | 2 | 2 | 通过 |
+| `dog 1000000` | 2 | 2 | 通过 |
+| `hamster 1` | 2 | 2 | 通过 |
+| `rabbit abc` | 2 | 2 | 通过 |
+| 无参数 | 0 | 0 | 通过 |
+
+**10/10 项通过。**
+
+关键输出原样摘录：
+
+| 输入 | 实际输出（关键行） |
+|---|---|
+| `dog 3` | 表格：狗 / 3 / **4.92** km / 2027-12-15（与第 5 节 CASE A 一致） |
+| `cat 0` | 表格：猫 / 0 / **0.3** km（与第 5 节 CASE B 一致） |
+| 无参数 | 表格：狗 / 1 / **2.7** km（默认 1 小时的行为保留） |
+| `dog -1` | `走失时长不能是负数，收到：'-1'` |
+| `dog nan` | `走失时长必须是有限数字，不接受 NaN 或无穷，收到：'nan'` |
+| `dog inf` | `走失时长必须是有限数字，不接受 NaN 或无穷，收到：'inf'` |
+| `dog -inf` | `走失时长必须是有限数字，不接受 NaN 或无穷，收到：'-inf'` |
+| `dog 1000000` | `走失时长 '1000000' 过大，半径计算溢出，请输入更小的走失时长`（已无 traceback） |
+| `hamster 1` | `未知宠物类型：hamster；可选：dog, cat, rabbit` |
+| `rabbit abc` | `走失时长必须是数字，收到：'abc'` |
+
+> 如实说明：`hamster 1` 与 `rabbit abc` 走的是脚本**原本就有**的 `return 2` 分支（第 5 节
+> CASE C/D 已记录），**不是本轮新增的能力**；把它们列进回归表，只为确认新加的校验没有把
+> 既有分支改坏。
+
+### 4. 验证环境
+
+| 项目 | 实测值 | 取证命令 |
+|---|---|---|
+| 操作系统 | Windows 11（`Microsoft Windows 11 家庭中文版`，版本 `10.0.26200`） | `powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).Caption; (Get-CimInstance Win32_OperatingSystem).Version"` |
+| Python | `Python 3.14.6` | `.venv\Scripts\python.exe --version` |
+| 虚拟环境 | `week01/experiment/.venv`（第 1 节创建的那个，未重建） | — |
+| 测试脚本 | `week01/experiment/main.py` | — |
+| shell | cmd.exe | — |
+
+### 5. Git 状态（本次检查结果）
+
+- 修复期间只修改 `week01/experiment/main.py`：写本日志之前，`git status --short --branch` 的
+  全部输出只有 `## main...origin/main` 与 ` M week01/experiment/main.py` 两行，没有其他脏文件
+  或未跟踪文件。
+- 本日志写完之后，工作区尚待提交的内容为两处：`week01/experiment/main.py` 与本文件
+  `week01/evidence/experiment-log.md`。
+- 本轮**未**执行 `git add`、`git commit`、`git push`，也未执行 `git reset` / `git clean`；
+  提交与推送由本人自行操作。
+- 本节**未**新增任何截图或图片，全部内容都是命令原文与文本输出摘录。

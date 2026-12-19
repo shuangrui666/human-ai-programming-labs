@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 from dataclasses import dataclass
 from datetime import date
@@ -52,14 +53,28 @@ def main(argv: list[str]) -> int:
         print(f"未知宠物类型：{species_key}；可选：{', '.join(SPECIES)}")
         return 2
 
+    hours_arg = argv[2] if len(argv) > 2 else "1"
     try:
-        hours_lost = float(argv[2]) if len(argv) > 2 else 1.0
+        hours_lost = float(hours_arg)
     except ValueError:
-        print(f"走失时长必须是数字，收到：{argv[2]!r}")
+        print(f"走失时长必须是数字，收到：{hours_arg!r}")
+        return 2
+    # float() 会把 nan/inf/-inf 一并解析成浮点数，必须用 isfinite 单独拦下，
+    # 否则它们会一路流到半径公式，产出 nan / inf 的推荐半径。
+    if not math.isfinite(hours_lost):
+        print(f"走失时长必须是有限数字，不接受 NaN 或无穷，收到：{hours_arg!r}")
+        return 2
+    if hours_lost < 0:
+        print(f"走失时长不能是负数，收到：{hours_arg!r}")
         return 2
 
     today = date(2026, 12, 15)
-    radius = recommend_radius(species, hours_lost)
+    try:
+        radius = recommend_radius(species, hours_lost)
+    except OverflowError:
+        # 不设人为上限，交给浮点边界本身判定：溢出即拒绝。
+        print(f"走失时长 {hours_arg!r} 过大，半径计算溢出，请输入更小的走失时长")
+        return 2
     due = next_vaccination_due(today, species.rabies_due_months)
 
     console = Console()
