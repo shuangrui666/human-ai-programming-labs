@@ -1,0 +1,141 @@
+# W02-07 最终 Git 状态与未推送事实
+
+证据等级：**A**（本文件所有命令与输出均由 AI 在本会话中亲自执行并观测，退出码均为 `0`）
+
+对应报告章节：`week02/experiment/EXPERIMENT_REPORT.md` 第 9.3 节、第 13 章
+
+---
+
+## 1. 恢复验收时刻的工作区状态
+
+`git restore` 与索引刷新完成后，工作区相对基准提交已无差异：
+
+```text
+E:\human-ai-programming-labs>git status --short --branch
+## main...origin/main [ahead 1]
+```
+
+除分支状态行外**没有任何条目**：没有 ` M week02/experiment/main.py`，也没有 `??`。这说明第 40 行的错误改动已从工作区消失，且当时未产生其他未跟踪文件。
+
+---
+
+## 2. 基准提交（本地 HEAD，尚未推送）
+
+```text
+E:\human-ai-programming-labs>git log --oneline -3
+427427e (HEAD -> main) feat(week02): add pet age classification baseline
+be67490 (origin/main, origin/HEAD) fix(week01): validate lost-pet search input
+ea52d7e docs(week01): finalize A1 report and runtime evidence
+```
+
+完整提交号：
+
+```text
+E:\human-ai-programming-labs>git rev-parse HEAD refs/remotes/origin/main
+427427e5f377c081daca1efd327aa9238a5184fe
+be67490b8fd39cdb5d5c45fa3c8823cba351512b
+```
+
+**未推送事实（必须明确）：**
+
+- 本地 `main` = `427427e5f377c081daca1efd327aa9238a5184fe`
+- 远端跟踪引用 `origin/main` = `be67490b8fd39cdb5d5c45fa3c8823cba351512b`
+- 两者不相等，`git status` 因此报 `[ahead 1]`
+- 结论：**`427427e feat(week02): add pet age classification baseline` 只存在于本地仓库，尚未上传 GitHub。** 本实验全程未执行 `git push`。
+
+---
+
+## 3. 差异检查全部为空
+
+```text
+E:\human-ai-programming-labs>git diff --stat -- week02/experiment/main.py
+（无输出）
+
+E:\human-ai-programming-labs>git diff --check
+（无输出）
+```
+
+- `git diff --stat` 无输出：工作区与暂存区、暂存区与 HEAD 之间对该文件均无差异。
+- `git diff --check` 无输出：没有空白错误告警。
+
+（对比：错误态时 `git diff --stat` 为 `1 file changed, 1 insertion(+), 1 deletion(-)`，见 `W02-04-git-diff.md`。）
+
+---
+
+## 4. 机器可判定的验收判据：blob 哈希对拍
+
+```text
+E:\human-ai-programming-labs>git rev-parse 427427e:week02/experiment/main.py
+465093bd39addd364f8e13dcde68bd3c133c7125
+
+E:\human-ai-programming-labs>git hash-object -- week02/experiment/main.py
+465093bd39addd364f8e13dcde68bd3c133c7125
+```
+
+两个值完全相同。工作区文件的 blob 哈希等于基准提交 `427427e` 中该路径的 blob，这是「代码内容已恢复到基准版本」的**内容级证明**，不依赖肉眼比对，也不依赖编辑器显示的行尾。
+
+错误态时工作区 blob 为 `d973d52…`（`git diff` 头 `index 465093b..d973d52 100644`），与现在的 `465093b` 不同，可反证恢复确实发生过。
+
+---
+
+## 5. 行尾与字节数：恢复成功 ≠ 磁盘字节逐字节相同
+
+```text
+E:\human-ai-programming-labs>git ls-files --eol --stage -- week02/experiment/main.py
+100644 465093bd39addd364f8e13dcde68bd3c133c7125 0       i/lf    w/crlf  attr/                   week02/experiment/main.py
+
+E:\human-ai-programming-labs>git config --get core.autocrlf
+true
+```
+
+字节统计（AI 用 Python 读取磁盘文件后计数）：
+
+| 项目 | 磁盘工作区文件 | 版本库中的 blob |
+|---|---:|---:|
+| 字节数 | 2693 | 2607 |
+| CR（`\r`）个数 | 86 | 0 |
+| LF（`\n`）个数 | 86 | 86 |
+| 行数 | 86 | 86 |
+
+`2607 + 86 = 2693`，差额恰好是 86 个 CR，自洽。
+
+含义：本仓库 `core.autocrlf=true` 且无 `.gitattributes`（`attr/` 为空），`git restore` 写出的工作区副本被转换为 CRLF（`w/crlf`），而版本库内仍是 LF（`i/lf`）。`git hash-object` 会先应用 clean 过滤器（CRLF→LF）再计算哈希，所以磁盘字节增加而 blob 哈希不变、`git status` 依旧干净。
+
+**验收结论：判断恢复是否成功应使用 `git status` / `git diff` / blob 哈希，不要用磁盘字节数或编辑器的行尾显示。**
+
+---
+
+## 6. `__pycache__` 副作用产物（仍在磁盘，本轮未删）
+
+`week02/experiment/__pycache__/main.cpython-314.pyc` 是此前执行 `python -m py_compile` 产生的编译缓存，仍在磁盘上。
+
+- 仓库根 `.gitignore` 第 4、5 行分别为 `__pycache__/` 与 `*.py[cod]`，因此该目录被忽略，不会出现在 `git status` 中，也不影响第 1 节「工作区干净」的结论。
+- 本轮任务明确禁止删除任何文件，AI **未删除**它，仅如实汇报其存在。
+
+---
+
+## 7. 整理文档之后新增的未跟踪文件
+
+第 1 节的状态是**恢复验收时刻**的快照。本轮按要求在 `week02/` 内新建报告与证据文档后，工作区出现了两组未跟踪内容：
+
+```text
+E:\human-ai-programming-labs>git status --short --branch
+## main...origin/main [ahead 1]
+?? week02/evidence/
+?? week02/experiment/EXPERIMENT_REPORT.md
+```
+
+要点：
+- `week02/experiment/main.py` **没有** ` M` 标记 —— 新增文档没有触碰程序文件，代码内容仍是基准版本。
+- 分支状态仍为 `[ahead 1]`，这些文档也**未执行 `git add` / `git commit`**，本轮零 Git 写操作。
+- 因此最终事实是：`main.py` 已恢复到基准并已本地提交（`427427e`，未推送）；本周新增的报告与证据文档尚未纳入版本控制，等待用户自行决定提交时机与信息。
+
+---
+
+## 8. 后续动作（由用户决定，AI 不代为执行）
+
+1. 若要把恢复实验的成果入库：`git add -- week02/evidence week02/experiment/EXPERIMENT_REPORT.md` 后单独提交。
+2. 若要把 `427427e` 及后续提交上传 GitHub：`git push`；在此之前，任何文档都不得把该提交描述成「已上传」。
+3. 若要清理编译缓存：`Remove-Item -Recurse .\week02\experiment\__pycache__`（注意路径中是 `\__pycache__`）。
+
+以上任何一步都需用户明确授权后才会执行。
