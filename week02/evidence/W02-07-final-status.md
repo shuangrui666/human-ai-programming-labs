@@ -22,6 +22,20 @@
 
 > 想知道**当前**状态，请重新执行 `git status --short --branch` 与 `git rev-parse HEAD refs/remotes/origin/main`，不要引用本文件的快照输出。
 
+### 0.1 第二次时点说明：文档修订已提交，仍未推送
+
+以下事实对应 2026-12-20 00:18:00 -0800 提交完成后的核查时点。上文第 19—21 行记录的是该次提交之前的状态，原文保留，仅在本节补充后续事实。
+
+- 上文第 19、20 行中的 `HEAD = d1d3931`、`[ahead 2]` 和本地领先远端 2 个提交，均属于提交 `0b5508b` 之前的 T2 历史状态。
+- 上文第 21 行中的「四者已执行 git add 暂存」「尚未 git commit」也属于 T2 历史状态。该段所记录的四文件修订后来由本次提交正式纳入版本库。
+- 本次提交完整 SHA：`0b5508b33b02662115c01a7bf535862210205f33`，提交信息：`docs(week02): finalize experiment A recovery evidence`。
+- 父提交：`d1d39312a918387010d06366fc153174b0acda4e`。
+- AuthorDate 与 CommitDate：`2026-12-20 00:18:00 -0800`。
+- 提交文件清单经 `git diff "HEAD^" HEAD --name-only` 核查，恰为 W02-05、W02-06、W02-07 和 `week02/experiment/EXPERIMENT_REPORT.md` 四个文件。
+- 提交后核查时，`HEAD` 为 `0b5508b33b02662115c01a7bf535862210205f33`，`origin/main` 仍为 `be67490b8fd39cdb5d5c45fa3c8823cba351512b`，`git rev-list --count origin/main..HEAD` 为 `3`，分支状态为 `## main...origin/main [ahead 3]`。
+- 提交后暂存区为空，已跟踪文件没有未提交修改；`week02/README.md` 和 `week02/w02x-git-restore-lab/` 仍未跟踪。
+- 截至该次核查，未执行 `git push`，因此三个本地提交仍未推送。
+
 ---
 
 ## 1. 恢复验收时刻的工作区状态
