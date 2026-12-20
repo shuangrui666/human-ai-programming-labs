@@ -6,6 +6,24 @@
 
 ---
 
+## 0. 时点说明：本文件记录的是「恢复验收时点」，不是当前状态
+
+标题里的「最终」指**恢复验收完成那一刻**的状态。下方第 1—8 节的全部命令与输出均为当时的原始记录，**原样保留、未作改写**，因此与当前仓库历史存在时点差，不得当作当前状态引用。
+
+- 该时点位于基准提交 `427427e`（2026-12-18 23:57 提交）之后、文档提交 `d1d3931`（2026-12-19 02:23 提交）之前。
+- 第 1 节与第 7 节的 `## main...origin/main [ahead 1]`、第 2 节的 `HEAD -> main` = `427427e`、第 7 节的 `?? week02/evidence/` 与 `?? week02/experiment/EXPERIMENT_REPORT.md`，都只是**当时的历史快照**，不是当前输出。
+
+**后续事实（本文档写完之后发生；A 级，AI 执行只读命令实测）：**
+
+- 第 7 节那两组未跟踪内容——报告 1 份加证据 7 份共 8 份第二周 Markdown——后来已由提交 `d1d3931 docs(week02): add Git recovery experiment report and evidence` 纳入本地仓库（该提交的文件清单为 8 个 `A`，无其他路径）。
+- 当前 `HEAD` = `d1d39312a918387010d06366fc153174b0acda4e`；`git status --short --branch` 的分支行为 `## main...origin/main [ahead 2]`；远端 `origin/main` 仍为 `be67490b8fd39cdb5d5c45fa3c8823cba351512b`。
+- 即本地领先远端 **2** 个提交（`427427e`、`d1d3931`），**两者都仍未推送**；全程未执行 `git push`，因此第 2 节「尚未上传 GitHub」的结论在当前时点依然成立。
+- 本次文档修订与上述恢复验收记录分属两个不同时点：恢复验收时点的历史记录（本节以上各条以及第 1—8 节的原始终端输出）保持原样未改写；本次修订则另涉及**四个**文件——`W02-05-git-restore.md`、`W02-06-retest.md`、`W02-07-final-status.md`、`week02/experiment/EXPERIMENT_REPORT.md`。四者已执行 `git add` 暂存（`git status --short` 中索引列为 `M`、工作区列为空），**尚未 `git commit`，也未 `git push`**，提交时机与信息留给用户决定。
+
+> 想知道**当前**状态，请重新执行 `git status --short --branch` 与 `git rev-parse HEAD refs/remotes/origin/main`，不要引用本文件的快照输出。
+
+---
+
 ## 1. 恢复验收时刻的工作区状态
 
 `git restore` 与索引刷新完成后，工作区相对基准提交已无差异：

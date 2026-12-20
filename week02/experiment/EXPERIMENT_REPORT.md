@@ -281,7 +281,7 @@ Python 统计：bytes 2693  CR 86  LF 86      （当前工作区文件）
 
 ## 12. 实验总结
 
-**结论：Git 能在 AI 修改代码出错后可靠找回正确版本，本次实验的边界缺陷已恢复到基准状态并经运行验证。** 恢复后 `git status --short --branch` 为 `## main...origin/main [ahead 1]`，工作区干净；HEAD 为 `427427e feat(week02): add pet age classification baseline`，工作区 blob 哈希与基准 blob 哈希同为 `465093bd39addd364f8e13dcde68bd3c133c7125`；`小猫 1 → 成年` 等运行结果与文档约定一致。
+**结论：Git 能在 AI 修改代码出错后可靠找回正确版本，本次实验的边界缺陷已恢复到基准状态并经运行验证。** 恢复验收时点记录的 `git status --short --branch` 输出为 `## main...origin/main [ahead 1]`，工作区干净；当时的 HEAD 为 `427427e feat(week02): add pet age classification baseline`（上述分支状态行与 HEAD 号均属**恢复验收时点的历史记录，不是当前状态**，当前状态见第 13 章第 4 条以及 `../evidence/W02-07-final-status.md` 第 0 节），工作区 blob 哈希与基准 blob 哈希同为 `465093bd39addd364f8e13dcde68bd3c133c7125`；`小猫 1 → 成年` 等运行结果与文档约定一致。
 
 沉淀出的可复用流程：
 
@@ -301,7 +301,7 @@ Python 统计：bytes 2693  CR 86  LF 86      （当前工作区文件）
 1. **缺少错误状态下的原始运行证据（C 级）**。第 7 章三例只有代码推导，没有终端记录。反思：应在制造错误的**同一轮**立即运行并保存输出，一旦先恢复现场就无法重述当时状态。补充方法见 `../evidence/W02-03-error-test.md`。
 2. **AI 未观测恢复动作本身**。`git restore` 与 `git update-index --refresh` 均来自用户提供的记录（B 级），AI 只观测到其结果。这不影响结论强度（哈希与运行结果独立成立），但报告中不得写成 AI 亲测。
 3. **`needs update` 的原始完整输出未保留**（B 级片段），也未保留"前后两次 `git status` 的完整原文"，因此该现象的复现细节依赖用户记录。
-4. **提交尚未推送**：`427427e` 只存在于本地，`## main...origin/main [ahead 1]`，远端 `origin/main` 仍为 `be67490b8fd39cdb5d5c45fa3c8823cba351512b`。**本实验的恢复能力目前完全依赖本地仓库**，本地 `.git` 一旦丢失，基准即不可恢复；未推送前不得描述成"已上传 GitHub"。
+4. **提交尚未推送**：`427427e` 与其后的文档提交 `d1d3931 docs(week02): add Git recovery experiment report and evidence` 都只存在于本地仓库；当前 `git status --short --branch` 为 `## main...origin/main [ahead 2]`（本文第 12 章与 `../evidence/W02-07-final-status.md` 第 1、7 节中的 `[ahead 1]` 是恢复验收时点的历史快照，不是当前状态），远端 `origin/main` 仍为 `be67490b8fd39cdb5d5c45fa3c8823cba351512b`。**本实验的恢复能力目前完全依赖本地仓库**，本地 `.git` 一旦丢失，基准即不可恢复；未推送前不得描述成"已上传 GitHub"。
 5. **未测试更复杂的恢复场景**：错误已进入暂存区（`git add` 之后）、已提交到分支、跨多个文件、涉及未跟踪新文件等情形，`restore --source=HEAD` 单独都不够（需 `restore --staged`、`revert` 等）。本实验只覆盖"单文件、未暂存"这一最常见但最窄的情形。
 6. **无自动化测试**：`main.py` 只有 docstring 描述边界，没有 `pytest` 用例，边界回归只能靠人工输入。若存在一条 `test_classify_age_boundary()`，`<=` 会在改完的瞬间失败，而不必等到人工运行。这是下一周最直接的改进方向。
 7. **行尾策略未固化**：`core.autocrlf=true` 且无 `.gitattributes`，导致工作区与版本库行尾不一致（`i/lf w/crlf`）。本轮按纪律未做任何行尾改动，也未修改仓库根配置。
@@ -319,5 +319,5 @@ Python 统计：bytes 2693  CR 86  LF 86      （当前工作区文件）
 | `../evidence/W02-03-error-test.md` | 错误状态测试 | C（待用户补充） |
 | `../evidence/W02-04-git-diff.md` | `git diff` 差异检查 | A（摘录，含整理说明） |
 | `../evidence/W02-05-git-restore.md` | `git restore` 与 `needs update` | B（整理摘录）+ A |
-| `../evidence/W02-06-retest.md` | 恢复后运行验证 | A |
-| `../evidence/W02-07-final-status.md` | 最终 Git 状态与未推送事实 | A |
+| `../evidence/W02-06-retest.md` | 恢复后运行验证 | A（§3 三条实测）+ C（§5 八项未重跑） |
+| `../evidence/W02-07-final-status.md` | 恢复验收时点的 Git 状态与未推送事实（含后续事实说明） | A |
