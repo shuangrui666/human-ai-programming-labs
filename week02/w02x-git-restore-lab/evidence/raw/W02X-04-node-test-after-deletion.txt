@@ -1,0 +1,32 @@
+E:\W02-Git-Restore-Deletion-Lab\src\pet_age.js:42
+  classifyPetAge,
+  ^
+
+ReferenceError: classifyPetAge is not defined
+    at Object.<anonymous> (E:\W02-Git-Restore-Deletion-Lab\src\pet_age.js:42:3)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (E:\W02-Git-Restore-Deletion-Lab\tests\pet_age.test.js:10:5)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+
+Node.js v24.21.0
+✖ tests\pet_age.test.js (72.3559ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.981
+
+✖ failing tests:
+
+test at tests\pet_age.test.js:1:1
+✖ tests\pet_age.test.js (72.3559ms)
+  'test failed'

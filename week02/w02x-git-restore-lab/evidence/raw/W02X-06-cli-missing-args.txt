@@ -1,0 +1,1 @@
+用法：node src/pet_age.js <宠物名称> <年龄>
