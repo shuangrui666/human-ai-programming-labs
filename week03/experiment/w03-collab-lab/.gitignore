@@ -1,0 +1,5 @@
+# 第 3 周人机协作模拟实验的独立 Git 仓库目录（仅忽略实验沙箱内部对象，不删除文件）
+remote.git/
+bootstrap/
+a-student/
+b-ai/
