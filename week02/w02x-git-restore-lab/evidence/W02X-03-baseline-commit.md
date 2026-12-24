@@ -6,6 +6,8 @@
 - 证据等级：**A**（全部为本会话实际命令与其原始 stdout/stderr/Exit Code）
 - 采集说明：本文中的命令输出是从本会话转录记录（`~/.qwen/projects/e--pethome-course-work/chats/256155d0-e908-4079-a0b2-0f69003e8276.jsonl`）中按 callId 逐字提取的原始 tool 输出，未凭记忆改写；§3.7 一组为写本文时**当场重跑**的只读命令输出。
 
+> **公开版本脱敏说明**：公开版本对个人邮箱进行了脱敏；原始未脱敏记录已在仓库外独立备份。脱敏仅涉及个人标识，不代表实验内容或执行主体发生变化。本文件中出现在 `git config` / `git show --format=fuller` 等命令输出里的邮箱字段均为脱敏后的公开版本，不得视为未经处理的原始输出；GitHub 公开用户名与命令、时间、退出码、Git 哈希、证据等级均保持不变。
+
 ---
 
 ## 3.1 纪律前提：提交前必须先看暂存区差异，禁止 `git commit -a`
@@ -34,7 +36,7 @@ Exit Code: 0
 $ git config --get core.autocrlf & git config --get user.name & git config --get user.email
 true
 shuangrui
-shuangrui030710@126.com
+[REDACTED_EMAIL]
 Exit Code: 0
 ```
 
@@ -204,15 +206,15 @@ Exit Code: 0
 | 基线提交短 SHA | `0165145` | 人类可读引用 |
 | 基线中 `src/pet_age.js` 的 blob SHA | `4719b553b0f88f9497956055926283fe50346cb3` | 内容与文件名无关的指纹：只要 blob 一致，文件内容就与基线逐字节一致 |
 | 提交类型 | root-commit（仓库首个提交） | 无更早历史，恢复目标唯一 |
-| 提交作者/提交者 | `shuangrui <shuangrui030710@126.com>`（本机既有全局配置，未为实验伪造身份） | 责任归属 |
+| 提交作者/提交者 | `shuangrui <[REDACTED_EMAIL]>`（本机既有全局配置，未为实验伪造身份） | 责任归属 |
 
 ## 3.7 基线状态复验（写本文件时当场重跑的只读命令）
 
 ```text
 $ git --no-pager show --stat --format=full HEAD
 commit 01651458d4a7655734e0f6f4444634584e4b8e25 (HEAD -> main)
-Author: shuangrui <shuangrui030710@126.com>
-Commit: shuangrui <shuangrui030710@126.com>
+Author: shuangrui <[REDACTED_EMAIL]>
+Commit: shuangrui <[REDACTED_EMAIL]>
 
     baseline: add core function
 

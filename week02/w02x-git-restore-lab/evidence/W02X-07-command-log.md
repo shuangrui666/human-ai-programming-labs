@@ -4,6 +4,8 @@
 > 它兑现了 [W02X-01 §1.5](W02X-01-environment.md) 结尾的前向承诺（「实验过程中目录内容见 `W02X-07-command-log.md`」）。
 > 主报告：[`../EXPERIMENT_REPORT_W02X.md`](../EXPERIMENT_REPORT_W02X.md)
 
+> **公开版本脱敏说明**：公开版本对个人邮箱进行了脱敏；原始未脱敏记录已在仓库外独立备份。脱敏仅涉及个人标识，不代表实验内容或执行主体发生变化。本文件中出现在命令 #20、#31 等命令输出 / 逐条登记里的邮箱字段均为脱敏后的公开版本，不得视为未经处理的原始输出；GitHub 公开用户名与命令、时间、退出码、Git 哈希、证据等级均保持不变。
+
 ---
 
 ## 0 阅读口径（先读这一节，否则会误读退出码）
@@ -95,7 +97,7 @@
 | # | 命令 | 目的 | 退出码 | 关键结果 |
 |---|------|------|--------|----------|
 | 19 | `git init` | 创建**独立**仓库（满足任务对「不在其他仓库内操作」的要求） | 0 | 新仓库 `E:/W02-Git-Restore-Deletion-Lab`，分支 `main` |
-| 20 | `git config --get core.autocrlf & git config --get user.name & git config --get user.email` | 确认换行策略与提交身份（是否本机既有配置） | 0（链尾） | `core.autocrlf=true`（**机器全局配置，非本实验新建**）、`shuangrui <shuangrui030710@126.com>` |
+| 20 | `git config --get core.autocrlf & git config --get user.name & git config --get user.email` | 确认换行策略与提交身份（是否本机既有配置） | 0（链尾） | `core.autocrlf=true`（**机器全局配置，非本实验新建**）、`shuangrui <[REDACTED_EMAIL]>` |
 | 21 | `git rev-parse --show-toplevel & git rev-parse --is-inside-work-tree & git symbolic-ref --short HEAD` | 复核仓库 toplevel 不在 `human-ai-programming-labs` / `Pethome-Course-Work` 内 | 0（链尾） | toplevel 即实验目录自身 |
 | 22 | `git status` | 提交前审阅待提交内容 | 0 | 全部 untracked，暂存区为空 |
 | 23 | `git add src/pet_age.js` | **按路径逐个暂存**（未用 `git add .` / `git commit -a`） | 0 | 仅 `src/pet_age.js` 入暂存区；伴随 autocrlf 提示 `warning: in the working copy of 'src/pet_age.js', LF will be replaced by CRLF...` |
@@ -106,7 +108,7 @@
 | 28 | `git rev-parse HEAD` | 取基线完整 SHA | 0（链尾） | `01651458d4a7655734e0f6f4444634584e4b8e25` |
 | 29 | `git rev-parse HEAD:src/pet_age.js` | 取基线里的 **blob SHA**（内容指纹，比字节数可靠） | 0（链尾） | `4719b553b0f88f9497956055926283fe50346cb3` |
 | 30 | `git rev-parse --short HEAD` | 取短 SHA 备引用 | 0（链尾） | `0165145` |
-| 31 | `git --no-pager show --stat --format=full HEAD` | 复验提交作者/提交者信息与文件统计 | 0（链尾） | Author = Commit = `shuangrui <shuangrui030710@126.com>`，`61 ++++` |
+| 31 | `git --no-pager show --stat --format=full HEAD` | 复验提交作者/提交者信息与文件统计 | 0（链尾） | Author = Commit = `shuangrui <[REDACTED_EMAIL]>`，`61 ++++` |
 | 32 | `git --no-pager reflog --date=iso` | 留 HEAD 轨迹时间戳 | 0（链尾） | `0165145 (HEAD -> main) HEAD@{2026-12-19 04:13:15 -0800}: commit (initial): baseline: add core function` |
 | 33 | `git status --short --branch` | 复验工作区/暂存区状态 | 0（链尾） | 仅 5 行 `??`（`evidence/`、`tests/`、三个「最终版」文件）；无 ` M` / ` D` |
 | 34 | `git ls-files` / `git ls-tree -r HEAD` | 复验版本控制范围与 HEAD 内对象 | 0（链尾） | `git ls-files` 仅 `src/pet_age.js`；`git ls-tree` = `100644 blob 4719b553b0f88f9497956055926283fe50346cb3    src/pet_age.js` |

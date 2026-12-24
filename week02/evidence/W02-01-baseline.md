@@ -2,6 +2,8 @@
 
 **证据等级：A 级（本次对话中由 AI 在 `E:\human-ai-programming-labs` 执行只读命令，输出为工具实际返回）**
 
+> **公开版本脱敏说明**：公开版本对个人邮箱进行了脱敏；原始未脱敏记录已在仓库外独立备份。脱敏仅涉及个人标识，不代表实验内容或执行主体发生变化。本文件中出现在命令输出 / 原始终端记录里的邮箱字段均为脱敏后的公开版本，不得视为未经处理的原始输出；GitHub 公开用户名与命令、时间、退出码、Git 哈希、证据等级均保持不变。
+
 ## 1. 基准提交
 
 ```
@@ -22,9 +24,9 @@ e4fc676 docs(week01): record batch-3 push verification and fourth read-only rech
 ```
 $ git -C "E:\human-ai-programming-labs" show --stat --format=fuller 427427e
 commit 427427e5f377c081daca1efd327aa9238a5184fe (HEAD -> main)
-Author:     shuangrui <shuangrui030710@126.com>
+Author:     shuangrui <[REDACTED_EMAIL]>
 AuthorDate: Fri Dec 18 23:57:51 2026 -0800
-Commit:     shuangrui <shuangrui030710@126.com>
+Commit:     shuangrui <[REDACTED_EMAIL]>
 CommitDate: Fri Dec 18 23:57:51 2026 -0800
 
     feat(week02): add pet age classification baseline
