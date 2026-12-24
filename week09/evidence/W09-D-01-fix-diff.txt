@@ -1,0 +1,30 @@
+=== W09-D Fix Diff (UTC 2026-12-24T12:36:59Z) ===
+--- git diff -- week09/lab/src/fee.js ---
+warning: in the working copy of 'week09/lab/src/fee.js', LF will be replaced by CRLF the next time Git touches it
+diff --git a/week09/lab/src/fee.js b/week09/lab/src/fee.js
+index 5e6ff7d..444ca83 100644
+--- a/week09/lab/src/fee.js
++++ b/week09/lab/src/fee.js
+@@ -1,5 +1,6 @@
+ export function calcFee(baseFee, serviceFee = '') {
+   const normalizedBaseFee = Number(baseFee);
+-  if (serviceFee === 0) return normalizedBaseFee;
+-  return normalizedBaseFee + serviceFee;
++  const normalizedServiceFee = Number(serviceFee);
++  if (normalizedServiceFee === 0) return normalizedBaseFee;
++  return normalizedBaseFee + normalizedServiceFee;
+ }
+DIFF_EXIT_CODE:0
+--- merged fee.js (before fix, from HEAD) ---
+export function calcFee(baseFee, serviceFee = '') {
+  const normalizedBaseFee = Number(baseFee);
+  if (serviceFee === 0) return normalizedBaseFee;
+  return normalizedBaseFee + serviceFee;
+}
+--- current fee.js (after fix) ---
+export function calcFee(baseFee, serviceFee = '') {
+  const normalizedBaseFee = Number(baseFee);
+  const normalizedServiceFee = Number(serviceFee);
+  if (normalizedServiceFee === 0) return normalizedBaseFee;
+  return normalizedBaseFee + normalizedServiceFee;
+}

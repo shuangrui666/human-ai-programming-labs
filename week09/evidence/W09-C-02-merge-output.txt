@@ -1,0 +1,4 @@
+Merge made by the 'ort' strategy.
+ week09/lab/src/quote.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+EXIT_CODE:0

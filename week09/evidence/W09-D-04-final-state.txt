@@ -1,0 +1,42 @@
+=== W09-D Final State (UTC 2026-12-24T12:37:11Z) ===
+--- current branch / HEAD ---
+feat/w09-default-param
+68bf68d6102c243efe4cf5bba69f3566395206e5
+--- HEAD parents / subject (unchanged since W09-C merge) ---
+44b2a870ba2de7daa94b9e0fa65776d7a926fe92 4db9aa9513752062303d9e0a8ffb0ae328bfd159
+Merge branch 'feat/w09-arg-type' into feat/w09-default-param
+--- frozen test SHA256 ---
+21d83e2d462942d89812aac75dae0442e32afe3a25f9ae9ed5ed3400d0af5fae *week09/tests/fee.test.mjs
+--- git status --short ---
+ M week09/lab/src/fee.js
+?? week09/evidence/
+--- git status --branch --short ---
+## feat/w09-default-param
+ M week09/lab/src/fee.js
+?? week09/evidence/
+--- git diff --cached --name-only ---
+--- git diff --stat (worktree vs HEAD) ---
+warning: in the working copy of 'week09/lab/src/fee.js', LF will be replaced by CRLF the next time Git touches it
+ week09/lab/src/fee.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+--- origin/main ---
+a572a0b4ca030ac9a328668696ae4ea719f15330
+--- evidence files ---
+total 64
+-rw-r--r-- 1 Shuangrui 197609 1079 Dec 24 04:31 W09-B-00-start-verification.txt
+-rw-r--r-- 1 Shuangrui 197609  796 Dec 24 04:31 W09-B-01-baseline-test.txt
+-rw-r--r-- 1 Shuangrui 197609  491 Dec 24 04:31 W09-B-02-branch-A-diff.txt
+-rw-r--r-- 1 Shuangrui 197609  795 Dec 24 04:31 W09-B-02-branch-A-test.txt
+-rw-r--r-- 1 Shuangrui 197609  519 Dec 24 04:32 W09-B-03-branch-B-diff.txt
+-rw-r--r-- 1 Shuangrui 197609  797 Dec 24 04:32 W09-B-03-branch-B-test.txt
+-rw-r--r-- 1 Shuangrui 197609 2711 Dec 24 04:32 W09-B-04-branch-relations.txt
+-rw-r--r-- 1 Shuangrui 197609 3663 Dec 24 04:35 W09-C-01-pre-merge-relations.txt
+-rw-r--r-- 1 Shuangrui 197609  129 Dec 24 04:35 W09-C-02-merge-output.txt
+-rw-r--r-- 1 Shuangrui 197609 4163 Dec 24 04:35 W09-C-03-merged-files-and-commit.txt
+-rw-r--r-- 1 Shuangrui 197609 2226 Dec 24 04:35 W09-C-04-frozen-test-output.txt
+-rw-r--r-- 1 Shuangrui 197609 4259 Dec 24 04:35 W09-C-05-review-analysis.md
+-rw-r--r-- 1 Shuangrui 197609 1745 Dec 24 04:36 W09-C-06-final-state.txt
+-rw-r--r-- 1 Shuangrui 197609 1276 Dec 24 04:36 W09-D-01-fix-diff.txt
+-rw-r--r-- 1 Shuangrui 197609 1042 Dec 24 04:37 W09-D-02-regression-test.txt
+-rw-r--r-- 1 Shuangrui 197609  414 Dec 24 04:37 W09-D-03-extra-checks.txt
+-rw-r--r-- 1 Shuangrui 197609 1010 Dec 24 04:37 W09-D-04-final-state.txt

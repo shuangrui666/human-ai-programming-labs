@@ -1,0 +1,7 @@
+=== W09-D Extra Checks (UTC 2026-12-24T12:37:08Z) ===
+--- inline ESM check (no test file created or modified) ---
+calcFee(100) => value=100, typeof=number, expected=100, pass=true
+calcFee('100') => value=100, typeof=number, expected=100, pass=true
+calcFee(100, 10) => value=110, typeof=number, expected=110, pass=true
+calcFee('100', 10) => value=110, typeof=number, expected=110, pass=true
+EXTRA_CHECK_EXIT_CODE:0

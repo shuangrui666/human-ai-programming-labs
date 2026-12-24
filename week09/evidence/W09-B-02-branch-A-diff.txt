@@ -1,0 +1,13 @@
+warning: in the working copy of 'week09/lab/src/quote.js', LF will be replaced by CRLF the next time Git touches it
+diff --git a/week09/lab/src/quote.js b/week09/lab/src/quote.js
+index c1199ba..7b2af19 100644
+--- a/week09/lab/src/quote.js
++++ b/week09/lab/src/quote.js
+@@ -1,5 +1,5 @@
+ import { calcFee } from './fee.js';
+ export function quote(rawBaseFee) {
+-  const baseFee = Number(rawBaseFee);
+-  return calcFee(baseFee, 0);
++  const baseFee = rawBaseFee;
++  return calcFee(baseFee);
+ }

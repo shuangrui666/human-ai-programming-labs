@@ -1,0 +1,11 @@
+warning: in the working copy of 'week09/lab/src/fee.js', LF will be replaced by CRLF the next time Git touches it
+diff --git a/week09/lab/src/fee.js b/week09/lab/src/fee.js
+index d7ad462..5e6ff7d 100644
+--- a/week09/lab/src/fee.js
++++ b/week09/lab/src/fee.js
+@@ -1,4 +1,4 @@
+-export function calcFee(baseFee, serviceFee = 0) {
++export function calcFee(baseFee, serviceFee = '') {
+   const normalizedBaseFee = Number(baseFee);
+   if (serviceFee === 0) return normalizedBaseFee;
+   return normalizedBaseFee + serviceFee;

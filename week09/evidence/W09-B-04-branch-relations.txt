@@ -1,0 +1,43 @@
+=== W09-B Branch Relations & Final State (UTC 2026-12-24T12:32:21Z) ===
+--- git branch -v ---
+  feat/plan-a-regex                     7e0c525 feat(week04): implement regex parser plan A
+  feat/plan-b-split                     2377192 feat(week04): implement manual scanner parser plan B
+  feat/w09-arg-type                     4db9aa9 feat(week09): pass string baseFee via default serviceFee in quote
+* feat/w09-default-param                44b2a87 feat(week09): use empty string as default serviceFee
+  feat/week06-multi-agent-collaboration be299c5 docs(week06): archive multi-agent collaboration experiment evidence
+  main                                  07b777f [ahead 1] test(week09): establish shared baseline and frozen T1-T4 tests
+--- rev-parse branch heads ---
+main: 07b777f66acc24c8575698a1d771d053722f6757
+feat/w09-arg-type: 4db9aa9513752062303d9e0a8ffb0ae328bfd159
+feat/w09-default-param: 44b2a870ba2de7daa94b9e0fa65776d7a926fe92
+origin/main: a572a0b4ca030ac9a328668696ae4ea719f15330
+--- git merge-base feat/w09-arg-type feat/w09-default-param ---
+07b777f66acc24c8575698a1d771d053722f6757
+--- git log --oneline --graph --decorate -n 6 --all ---
+* 44b2a87 (HEAD -> feat/w09-default-param) feat(week09): use empty string as default serviceFee
+| * 4db9aa9 (feat/w09-arg-type) feat(week09): pass string baseFee via default serviceFee in quote
+|/  
+* 07b777f (main) test(week09): establish shared baseline and frozen T1-T4 tests
+* a572a0b (origin/main, origin/HEAD) docs(week08): archive scope control and MVP evidence
+* be299c5 (feat/week06-multi-agent-collaboration) docs(week06): archive multi-agent collaboration experiment evidence
+* 2a61c81 fix(week05): validate collector contract with AJV 2020-12 and archive regression evidence
+--- current branch & HEAD ---
+feat/w09-default-param
+44b2a870ba2de7daa94b9e0fa65776d7a926fe92
+--- git status --short ---
+?? week09/evidence/
+--- git status --branch --short ---
+## feat/w09-default-param
+?? week09/evidence/
+--- git diff --cached --name-only ---
+--- frozen test file SHA256 (current branch) ---
+21d83e2d462942d89812aac75dae0442e32afe3a25f9ae9ed5ed3400d0af5fae *week09/tests/fee.test.mjs
+--- evidence files ---
+total 22
+-rw-r--r-- 1 Shuangrui 197609 1079 Dec 24 04:31 W09-B-00-start-verification.txt
+-rw-r--r-- 1 Shuangrui 197609  796 Dec 24 04:31 W09-B-01-baseline-test.txt
+-rw-r--r-- 1 Shuangrui 197609  491 Dec 24 04:31 W09-B-02-branch-A-diff.txt
+-rw-r--r-- 1 Shuangrui 197609  795 Dec 24 04:31 W09-B-02-branch-A-test.txt
+-rw-r--r-- 1 Shuangrui 197609  519 Dec 24 04:32 W09-B-03-branch-B-diff.txt
+-rw-r--r-- 1 Shuangrui 197609  797 Dec 24 04:32 W09-B-03-branch-B-test.txt
+-rw-r--r-- 1 Shuangrui 197609 2169 Dec 24 04:32 W09-B-04-branch-relations.txt

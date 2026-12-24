@@ -1,0 +1,61 @@
+=== W09-C Pre-merge Relations (UTC 2026-12-24T12:35:33Z) ===
+--- git branch -v ---
+  feat/plan-a-regex                     7e0c525 feat(week04): implement regex parser plan A
+  feat/plan-b-split                     2377192 feat(week04): implement manual scanner parser plan B
+  feat/w09-arg-type                     4db9aa9 feat(week09): pass string baseFee via default serviceFee in quote
+* feat/w09-default-param                44b2a87 feat(week09): use empty string as default serviceFee
+  feat/week06-multi-agent-collaboration be299c5 docs(week06): archive multi-agent collaboration experiment evidence
+  main                                  07b777f [ahead 1] test(week09): establish shared baseline and frozen T1-T4 tests
+--- git log --graph --oneline --decorate --all ---
+* 44b2a87 (HEAD -> feat/w09-default-param) feat(week09): use empty string as default serviceFee
+| * 4db9aa9 (feat/w09-arg-type) feat(week09): pass string baseFee via default serviceFee in quote
+|/  
+* 07b777f (main) test(week09): establish shared baseline and frozen T1-T4 tests
+* a572a0b (origin/main, origin/HEAD) docs(week08): archive scope control and MVP evidence
+* be299c5 (feat/week06-multi-agent-collaboration) docs(week06): archive multi-agent collaboration experiment evidence
+* 2a61c81 fix(week05): validate collector contract with AJV 2020-12 and archive regression evidence
+* a37f23a test(week05): establish schema mismatch failure baseline
+* 684f19e docs(week04): archive A-B comparison evidence
+*   ce962b4 merge(week04): select manual scanner plan B
+|\  
+| * 2377192 (feat/plan-b-split) feat(week04): implement manual scanner parser plan B
+|/  
+| * 7e0c525 (feat/plan-a-regex) feat(week04): implement regex parser plan A
+|/  
+* fcee490 feat(week04): establish shared parser experiment baseline
+* 9f55e2f docs(week02): archive student redo of official Git restore lab
+* 823943a docs(week03): complete collaborative Git push experiment
+* d823cb8 docs: finalize week 2 public evidence redaction
+* d3128f0 docs: update week 2 repository status
+* 1b78e35 docs: finalize week 1 and week 2 course records
+* f17b73a docs(week02): archive Git deletion recovery lab
+* df88851 docs(week02): clarify post-commit evidence timeline
+* 0b5508b docs(week02): finalize experiment A recovery evidence
+* d1d3931 docs(week02): add Git recovery experiment report and evidence
+* 427427e feat(week02): add pet age classification baseline
+* be67490 fix(week01): validate lost-pet search input
+* ea52d7e docs(week01): finalize A1 report and runtime evidence
+* 5e28d75 docs(week01): add PetHome parameter change evidence
+* e4fc676 docs(week01): record batch-3 push verification and fourth read-only recheck
+* 3adcfe7 docs(week01): record batch-2 push verification and honest scan corrections
+* 0835ed6 week01: add course-copy isolation evidence and remote push verification
+* 6670dbc week01: add asset audit, dependency micro-experiment, parameter analysis and A1 report
+* 1d0634d docs: add course lab repository README
+--- current branch / HEAD ---
+feat/w09-default-param
+44b2a870ba2de7daa94b9e0fa65776d7a926fe92
+--- A commit ---
+4db9aa9513752062303d9e0a8ffb0ae328bfd159
+07b777f66acc24c8575698a1d771d053722f6757
+feat(week09): pass string baseFee via default serviceFee in quote
+--- B commit ---
+44b2a870ba2de7daa94b9e0fa65776d7a926fe92
+07b777f66acc24c8575698a1d771d053722f6757
+feat(week09): use empty string as default serviceFee
+--- merge-base ---
+07b777f66acc24c8575698a1d771d053722f6757
+--- frozen test SHA256 ---
+21d83e2d462942d89812aac75dae0442e32afe3a25f9ae9ed5ed3400d0af5fae *week09/tests/fee.test.mjs
+--- git status --short ---
+?? week09/evidence/
+--- git diff --cached --name-only ---

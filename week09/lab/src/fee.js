@@ -1,5 +1,6 @@
 export function calcFee(baseFee, serviceFee = '') {
   const normalizedBaseFee = Number(baseFee);
-  if (serviceFee === 0) return normalizedBaseFee;
-  return normalizedBaseFee + serviceFee;
+  const normalizedServiceFee = Number(serviceFee);
+  if (normalizedServiceFee === 0) return normalizedBaseFee;
+  return normalizedBaseFee + normalizedServiceFee;
 }
