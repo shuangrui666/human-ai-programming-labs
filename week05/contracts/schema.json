@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Week05 Student Record",
+  "type": "object",
+  "required": ["student", "metadata"],
+  "additionalProperties": false,
+  "properties": {
+    "student": {
+      "type": "object",
+      "required": ["name", "age", "courses"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "age": { "type": "integer" },
+        "courses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "minutes"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string" },
+              "minutes": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["source", "collectedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string" },
+        "collectedAt": { "type": "string" }
+      }
+    }
+  }
+}

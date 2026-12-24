@@ -1,0 +1,50 @@
+=== W05-07 CLI 原始输出 ===
+日期: 2026-12-24 01:53:29 -0800
+工作目录: /e/human-ai-programming-labs
+Node.js: v22.23.4
+说明: 以下 stdout / stderr 为命令真实输出，未手工补写。
+
+=== 用例 1：正常 CLI（collect() 输出） ===
+命令: node week05/src/processor.js
+--- 标准输出 (stdout) ---
+{
+  "displayName": "小明",
+  "age": 18,
+  "courses": [
+    {
+      "title": "程序设计",
+      "minutes": 90
+    },
+    {
+      "title": "数据结构",
+      "minutes": 120
+    }
+  ]
+}
+--- 标准错误 (stderr) ---
+--- 退出码: 0 ---
+
+=== 用例 2：缺少 student.name ===
+命令: printf '%s' '{"student":{"age":18,"courses":[]},"metadata":{"source":"manual","collectedAt":"2026-12-24"}}' | node week05/src/processor.js --stdin
+--- 标准输出 (stdout) ---
+--- 标准错误 (stderr) ---
+Contract validation failed (JSON Schema Draft 2020-12):
+/student: must have required property 'name' (missing property: name)
+--- 退出码: 1 ---
+
+=== 用例 3：age 类型错误（字符串） ===
+命令: printf '%s' '{"student":{"name":"小明","age":"18","courses":[{"title":"程序设计","minutes":90}]},"metadata":{"source":"manual","collectedAt":"2026-12-24"}}' | node week05/src/processor.js --stdin
+--- 标准输出 (stdout) ---
+--- 标准错误 (stderr) ---
+Contract validation failed (JSON Schema Draft 2020-12):
+/student/age: must be integer
+--- 退出码: 1 ---
+
+=== 用例 4：额外字段（顶层 unexpected 与课程元素 extraCourse） ===
+命令: printf '%s' '{"student":{"name":"小明","age":18,"courses":[{"title":"程序设计","minutes":90,"extraCourse":1}]},"metadata":{"source":"manual","collectedAt":"2026-12-24"},"unexpected":"x"}' | node week05/src/processor.js --stdin
+--- 标准输出 (stdout) ---
+--- 标准错误 (stderr) ---
+Contract validation failed (JSON Schema Draft 2020-12):
+/: must NOT have additional properties (additional property: unexpected)
+/student/courses/0: must NOT have additional properties (additional property: extraCourse)
+--- 退出码: 1 ---
