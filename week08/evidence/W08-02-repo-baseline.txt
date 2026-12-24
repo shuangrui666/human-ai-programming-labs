@@ -1,0 +1,57 @@
+W08-02 仓库基线只读核验记录（2026-12-24）
+标注：2026-12-24 追溯整理/决策确认（本文件为当轮真实命令回显）
+目录：E:\human-ai-programming-labs
+性质：执行前起点核验，创建 week08/ 之前采集；未执行任何 Git 写操作。
+
+=== 命令与真实输出 ===
+
+Set-Location E:\human-ai-programming-labs
+Get-Location
+Path
+----
+E:\human-ai-programming-labs
+（注：PowerShell cmdlet 未设置 $LASTEXITCODE，退出码记 exit=NA）
+
+git rev-parse --show-toplevel
+E:/human-ai-programming-labs
+exit=0
+
+git branch --show-current
+main
+exit=0
+
+git rev-parse HEAD
+be299c50c5363f9190c16b4e817dc634abc52861
+exit=0
+
+git rev-parse origin/main
+be299c50c5363f9190c16b4e817dc634abc52861
+exit=0
+
+git status --short
+（空输出，工作区干净）
+exit=0
+
+Test-Path -LiteralPath week08
+False
+（注：PowerShell cmdlet 未设置 $LASTEXITCODE，退出码记 exit=NA）
+
+=== 补充只读核验（前一轮 W08 前置审计，同一 HEAD） ===
+
+git remote -v
+origin  git@github.com:shuangrui666/human-ai-programming-labs.git (fetch)
+origin  git@github.com:shuangrui666/human-ai-programming-labs.git (push)
+（远端为 GitHub，非校内 GitLab）
+
+git ls-files | Measure-Object -Line
+131（跟踪文件总数，起点时点）
+
+=== 预期对照 ===
+预期分支：main                                              -> 实测 main，一致
+预期 HEAD：be299c50c5363f9190c16b4e817dc634abc52861        -> 实测一致
+预期 origin/main：be299c50c5363f9190c16b4e817dc634abc52861 -> 实测一致
+预期工作区：干净                                            -> 实测空输出，一致
+预期 week08/：不存在                                        -> 实测 False，一致
+
+结论：起点全部符合预期，未触发停止条件，随后仅创建 week08/ 及其中 Markdown 材料。
+本轮未访问 E:\Pethome-GitHub，未访问其他项目，未执行 Git add/commit/push/merge/checkout/reset，未创建分支。
