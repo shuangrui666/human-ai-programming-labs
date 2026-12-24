@@ -1,0 +1,11 @@
+# W04 sample input (UTF-8, LF). Used for manual CLI demonstration only.
+# Format: date|subject|minutes|note   (blank lines and lines starting with # are ignored)
+
+2026-12-23|数学|45|复习错题
+  2026-12-23 | 语文 | 30 | 第3页|重点
+
+2026-12-24|C++|60|完成|复查
+2026-13-01|英语|25|月份非法
+2026-12-25||40|科目为空
+2026-12-25|物理|301|分钟超界
+2026-12-25|物理

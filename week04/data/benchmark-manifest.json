@@ -1,0 +1,29 @@
+{
+  "schema": "w04-benchmark-manifest/v1",
+  "seed": 20260404,
+  "lines": 20000,
+  "spec": {
+    "valid": 15000,
+    "blank": 500,
+    "comment": 500,
+    "badFormat": 1000,
+    "invalidDate": 1000,
+    "emptySubject": 1000,
+    "invalidMinutes": 1000
+  },
+  "fixture": {
+    "path": "data/benchmark-fixture.txt",
+    "sha256": "9ab4a2eb42130b899e4e1f569f42d00f2923c9be7088b863a4556ac1106e156b",
+    "bytes": 617185,
+    "lines": 20000
+  },
+  "expected": {
+    "path": "data/benchmark-expected.json",
+    "sha256": "c9f2e626af1e5f47b304f61ccfb77ffffe8c5c1a550046e3b56c9b19d2cca0b4",
+    "bytes": 156042
+  },
+  "generator": {
+    "path": "scripts/make-fixture.mjs",
+    "sha256": "6dbac4605945150f65d84ac357d86b39790fdf531cddfe0e13f4cadc788f7689"
+  }
+}
