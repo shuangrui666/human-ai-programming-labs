@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: 01 collector emits a real nested object, not flat keys
+ok 1 - 01 collector emits a real nested object, not flat keys
+  ---
+  duration_ms: 0.9245
+  type: 'test'
+  ...
+# Subtest: 02 processor expects flat keys: flat fixture succeeds
+ok 2 - 02 processor expects flat keys: flat fixture succeeds
+  ---
+  duration_ms: 0.8019
+  type: 'test'
+  ...
+# Subtest: 03 processRecord(collect()) throws a real TypeError from contract mismatch
+ok 3 - 03 processRecord(collect()) throws a real TypeError from contract mismatch
+  ---
+  duration_ms: 0.793
+  type: 'test'
+  ...
+# Subtest: 04 main() reproduces the baseline failure
+ok 4 - 04 main() reproduces the baseline failure
+  ---
+  duration_ms: 0.1856
+  type: 'test'
+  ...
+# Subtest: 05 CLI run exits 1 with raw TypeError stack and no syntax/module error
+ok 5 - 05 CLI run exits 1 with raw TypeError stack and no syntax/module error
+  ---
+  duration_ms: 112.2832
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 264.6208
