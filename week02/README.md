@@ -39,6 +39,8 @@
 | 证据目录 | `evidence/`（W02-01 ～ W02-07 共 7 份） | `w02x-git-restore-lab/evidence/`（W02X-01 ～ W02X-07 共 7 份 + `raw/` 6 份） |
 | Git 历史 | 课程作业仓库内的历史 | **独立仓库**的历史，课程仓库内只是**归档副本**（见第 5 节） |
 
+> 上表实验 B 指 §2.2 的旧 W02-X 记录（全部命令由 AI 执行）。2026-12-23 另新增**学生本人重做实验 B** 的独立记录，见 §2.3、§6.3；两者并列存放，不合并叙述，也不改写旧记录的执行主体。
+
 ### 2.1 实验 A：宠物年龄分类程序逻辑错误恢复（自拟补充实验）
 
 - 相关工件：[experiment/main.py](experiment/main.py)、[experiment/EXPERIMENT_REPORT.md](experiment/EXPERIMENT_REPORT.md)、证据目录 [evidence/](evidence/)（`W02-01-baseline.md` ～ `W02-07-final-status.md` 共 7 份）。
@@ -53,6 +55,13 @@
 - 实验路径：先用 `最终版_v1.js`、`最终版_v2_真的最终版.js`、`最终版_v3_最后修改.js` 三份手工副本演示**靠文件名编号管理版本的混乱**，再建立 Git 基线提交，随后**误删核心函数（16 行）**，用 `git diff` 系列看清删除范围，用 `git restore --worktree` 恢复，最后在恢复后跑 `node --test` 与命令行参数验证。
 - 恢复后验证：报告第 8 节记录了 `node --test` 15/15 通过，以及正常 / 缺参 / 负数 / 非数字四种命令行输入的实际行为；`git diff --exit-code HEAD -- src/pet_age.js` 的退出码由 1 回到 0 被用作「内容与基线一致」的机械判据。
 - **W02-X 的原始实验仓库是一个独立仓库（位于 `E:\W02-Git-Restore-Deletion-Lab`），课程仓库里的 `w02x-git-restore-lab/` 是逐文件复制的归档副本，不是 Git 历史迁移**：副本内没有 `.git`，课程仓库里也不存在 W02-X 的提交对象。详见 `w02x-git-restore-lab/GIT_PROVENANCE.md`。
+
+### 2.3 学生本人重做实验 B（W02B-STUDENT，独立并列记录）
+
+- 相关工件：`w02x-student-redo/` 目录 —— 本人报告 [w02x-student-redo/EXPERIMENT_REPORT_STUDENT.md](w02x-student-redo/EXPERIMENT_REPORT_STUDENT.md)、恢复后的源码 `w02x-student-redo/pet_age.js`、证据 [w02x-student-redo/evidence/](w02x-student-redo/evidence/)（`W02B-STUDENT-01` ～ `W02B-STUDENT-06` 共 6 份）。
+- 性质与来源：这是**学生本人在新的独立实验目录 `E:\W02X-Git-Restore-Redo-Student`（独立仓库，分支 `main`，基线提交 `fee602d`）中亲自重新执行**第二周官方指定微实验 B 的记录，于 2026-12-23 以逐文件复制方式归档进课程仓库（不含 `.git`，源实验目录保留）。它与 §2.2 的旧 W02-X 记录（**全部命令由 AI 执行**）是两个独立记录：**旧记录原样保留、不改写执行主体；本人重做记录作为补齐控制面差距的材料并列存放，不覆盖、不替代旧记录**。
+- 过程要点（以本人报告为准）：`git init` → 写入 `pet_age.js` → `git add pet_age.js` → `git diff --cached` 审查 → 基线提交 `fee602d` → 将文件替换为 `module.exports = {};` 制造核心函数 `classifyPetAge` 整段删除 → `git status` 确认未暂存修改 → `git diff -- pet_age.js` 确认删除范围 → `git restore --worktree -- pet_age.js` 恢复 → 检查文件内容 → `git status --short` 为空 → Node.js 四项功能测试（0.5 岁 / 3 岁 / 8 岁 / 负数）全部 PASS。
+- **证据限制（如实保留，详见 §5 第 9 条）**：恢复命令 `git restore --worktree -- pet_age.js` 的终端回显与退出码**未单独保留（记 `exit=NA`）**；无独立 raw 终端日志文件、无截图、功能测试原始输出未落盘；测试仅覆盖 4 组输入。**本人重做已完成并归档，不等于教师评分通过。**
 
 ---
 
@@ -93,6 +102,7 @@
 
 - **全部终端命令、Git 写操作与恢复操作均由 AI 执行**：`w02x-git-restore-lab/EXPERIMENT_REPORT_W02X.md` 附录附.1 明确记载「**本次实验未产生 B 级证据（全部命令均由 AI 在终端执行）**」；`evidence/W02X-03-baseline-commit.md` 记「AI 在用户指定的独立实验仓库内逐条真实执行」；`evidence/W02X-05-git-restore.md` §5.1 记 AI 执行 `git restore --worktree -- src/pet_age.js`；`evidence/W02X-07-command-log.md` §8 记 3 次 Git 写操作（#19 `git init`、#23 `git add`、#26 `git commit`）与 1 次恢复（#45 `git restore --worktree`），§0.4 记 F-1～F-5（含唯一一次破坏性误删编辑 F-4）均由 AI 文件工具完成。
 - **合规差距（如实保留，不粉饰）**：上述执行方式与官网第 2 周「学生必须逐行审查 `git diff` 并确认提交意图」的控制面存在冲突，且无学生本人执行或逐行审查的独立证据。本目录不将其改写为学生本人执行；若需弥合该差距，应由学生本人在新的隔离环境中按官方微实验重做并留存本人终端证据，作为「后补实测/重做」与原始实验并列，不覆盖原始记录。
+- **本人重做（并列记录，2026-12-23 归档）**：`w02x-student-redo/` 记录的是**学生本人在独立仓库中亲自执行**的同一官方微实验 B（`E:\W02X-Git-Restore-Redo-Student`，基线 `fee602d`；事故形态与恢复命令同旧实验 B，但执行主体为学生本人）。AI 仅提供操作指引与文档整理，未代执行命令、未执行 Git 写操作。该记录**不改变上一段旧 W02-X 由 AI 执行的事实**，也不把旧记录改写成学生执行；它作为本人执行证据并列存放，是否满足官网 AI 参与控制面以教师判断为准，**不得据此声称合规差距已消除或教师已评分通过**。详见其报告第 9 节。
 - 原始证据等级定义与统计口径以 `w02x-git-restore-lab/EXPERIMENT_REPORT_W02X.md` 及其证据文件为准。
 
 ### 4.3 口径订正实例（非「推断被源码推翻」）
@@ -114,6 +124,7 @@
 6. **文档状态（2026-12-23 历史核查时点记录，不代表当前状态）**：W02-X 归档目录与 `GIT_PROVENANCE.md` 已由本地提交 `f17b73a` 纳入课程仓库（20 个文件）；2026-12-23 核查时暂存区仅有本文件 `week02/README.md`，尚未提交。此为历史时点状态，不代表当前暂存区或提交状态。
 7. **未做的事**：本周没有测试「错误已进暂存区」「已提交到分支」「跨多文件」「涉及未跟踪新文件」等更复杂的恢复场景（实验 A 报告第 13 章第 5 条）；`main.py` 没有自动化测试，边界回归只能靠人工输入（第 13 章第 6 条）。
 8. **本文件不作评分依据**：老师对本周的评分情况不在本文件记录范围内，本目录任何材料都**不得声称「老师已评分通过」**。
+9. **学生本人重做实验 B 的证据限制（2026-12-23 归档时记录）**：`w02x-student-redo/` 的记录根据学生本人提供的终端执行记录整理成文，**不是原始录屏或 raw 日志**。主要缺口为：恢复命令 `git restore --worktree -- pet_age.js` 的终端回显与退出码未单独保存（记 `exit=NA`，未补造）；无独立 raw 终端日志文件与截图；基线相关命令未逐条保存退出码；四项 Node.js 功能测试结果仅以整理表格记录、原始输出未落盘，且未覆盖旧 W02-X 的 15 项自动化测试及其他输入类型；环境版本以学生本人提供的原始输出（Git `2.56.1.windows.1`、Node.js `v24.21.0`）为准。完整清单见 `w02x-student-redo/EXPERIMENT_REPORT_STUDENT.md` 第 10 节与 `w02x-student-redo/evidence/W02B-STUDENT-06-final-audit.md`。截至 2026-12-23 归档完成时，本目录归档副本与 README 索引修订尚未暂存、未提交、未推送。
 
 ---
 
@@ -163,3 +174,20 @@
 | [w02x-git-restore-lab/evidence/raw/W02X-06-cli-nonnumeric.txt](w02x-git-restore-lab/evidence/raw/W02X-06-cli-nonnumeric.txt) | 同上（非数字） |
 
 > 归档副本内**没有 `.git` 目录**，其内容只能通过 `GIT_PROVENANCE.md` 溯源，不能在课程仓库里用 `git log` 追到 W02-X 的提交历史。
+
+### 6.3 学生本人重做实验 B（W02B-STUDENT，独立并列记录）
+
+以下链接相对于本文件所在的 `week02/` 目录：
+
+| 文件 | 说明 |
+|---|---|
+| [w02x-student-redo/EXPERIMENT_REPORT_STUDENT.md](w02x-student-redo/EXPERIMENT_REPORT_STUDENT.md) | 学生本人重做报告（12 节；含证据缺口清单与 A2 对应说明，不构成评分结论） |
+| [w02x-student-redo/pet_age.js](w02x-student-redo/pet_age.js) | 重做实验恢复后的核心源码（291 字节，对应基线提交 `fee602d`） |
+| [w02x-student-redo/evidence/W02B-STUDENT-01-environment.md](w02x-student-redo/evidence/W02B-STUDENT-01-environment.md) | 实验环境与隔离目录证据 |
+| [w02x-student-redo/evidence/W02B-STUDENT-02-baseline.md](w02x-student-redo/evidence/W02B-STUDENT-02-baseline.md) | 初始化、暂存审查与基线提交 `fee602d` |
+| [w02x-student-redo/evidence/W02B-STUDENT-03-deletion-diff.md](w02x-student-redo/evidence/W02B-STUDENT-03-deletion-diff.md) | 误删与 `git diff` 差异审查 |
+| [w02x-student-redo/evidence/W02B-STUDENT-04-restore-verification.md](w02x-student-redo/evidence/W02B-STUDENT-04-restore-verification.md) | 恢复后文件与 Git 状态核对（恢复命令回显缺失） |
+| [w02x-student-redo/evidence/W02B-STUDENT-05-runtime-tests.md](w02x-student-redo/evidence/W02B-STUDENT-05-runtime-tests.md) | Node.js 四项功能测试结果 |
+| [w02x-student-redo/evidence/W02B-STUDENT-06-final-audit.md](w02x-student-redo/evidence/W02B-STUDENT-06-final-audit.md) | 最终状态、证据限制与验收结论 |
+
+> 本归档副本内**没有 `.git` 目录**；源实验目录 `E:\W02X-Git-Restore-Redo-Student` 及其 `.git` 仍保留在原位。报告内的 `evidence/...` 链接相对于 `w02x-student-redo/`，归档后保持可用。此记录与 §6.2 的旧 W02-X 记录（AI 执行）、§6.1 的实验 A（自拟补充实验）相互独立，**不得合并叙述或混用执行主体**。
