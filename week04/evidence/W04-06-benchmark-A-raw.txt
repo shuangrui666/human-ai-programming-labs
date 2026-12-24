@@ -1,0 +1,18 @@
+== W04 benchmark ==
+mode: full
+manifest: data/benchmark-manifest.json sha256=c728ef8cf252a599fcdb237810173d1b32a0d33683c616acf814542030575676
+manifest-schema: w04-benchmark-manifest/v1
+fixture: data/benchmark-fixture.txt bytes=617185 sha256=9ab4a2eb42130b899e4e1f569f42d00f2923c9be7088b863a4556ac1106e156b
+expected: data/benchmark-expected.json bytes=156042 sha256=c9f2e626af1e5f47b304f61ccfb77ffffe8c5c1a550046e3b56c9b19d2cca0b4
+hash-check: OK
+correctness: OK (validCount=15000, invalidCount=4000, totalMinutes=2269544, subjects=12, errors=4000)
+node: v22.23.4 platform: win32 arch: x64
+warmup: 2
+timed-runs: 5
+run 1: 12.4041 ms
+run 2: 9.947900000000004 ms
+run 3: 10.493399999999994 ms
+run 4: 9.221800000000002 ms
+run 5: 8.672500000000014 ms
+median: 9.947900000000004 ms
+result-check: OK (all timed runs matched the independent expected result)
