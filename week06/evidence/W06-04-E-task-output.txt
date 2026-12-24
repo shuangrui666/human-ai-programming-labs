@@ -1,0 +1,70 @@
+=== W06-04 AI B（WorkBuddy）E 任务真实执行记录 ===
+开始时间: 2026-12-24 02:13:01 -0800
+结束时间: 2026-12-24 02:13:22 -0800
+分支: feat/week06-multi-agent-collaboration
+HEAD: 2a61c81cd75ab5ae69c760ae1428d984f0fafe26
+
+=== 1. 共同基线哈希核验（未修改） ===
+命令: sha256sum week06/experiment/task-runner.js
+33b2bedd2134673fe7223e39d9c770fc18dde39cda9c58f5191dc056bdd1284d *week06/experiment/task-runner.js
+
+=== 2. 独立副本与补丁哈希 ===
+命令: sha256sum week06/patches/ai-b-e/task-runner.js week06/patches/ai-b-e.patch
+ace74167daccd0368fe5ea68bee8141e3f059026573cbefcc5a9de6d31130609 *week06/patches/ai-b-e/task-runner.js
+4a7eec41d1497eef1dd744902697f3e01d233ea6af1a681696f32a1419e04a77 *week06/patches/ai-b-e.patch
+
+=== 3. 生成补丁 ===
+命令: diff -u --label a/week06/experiment/task-runner.js --label b/week06/experiment/task-runner.js week06/experiment/task-runner.js week06/patches/ai-b-e/task-runner.js > week06/patches/ai-b-e.patch
+diff 退出码: 1（正常：存在差异）
+命令: git apply --check week06/patches/ai-b-e.patch
+退出码: 0
+
+=== 4. E 副本实测（600 条语料与合法子集） ===
+命令: node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { runJobs } from "./week06/patches/ai-b-e/task-runner.js"; const jobs = JSON.parse(readFileSync("./week06/data/jobs.json", "utf8")); const expected = JSON.parse(readFileSync("./week06/expected/valid-results.json", "utf8")); const validJobs = jobs.filter((j) => typeof j.payload.value === "number"); const invalidJobs = jobs.filter((j) => typeof j.payload.value !== "number"); const full = runJobs(jobs); const validOnly = runJobs(validJobs); assert.equal(full.results.length, 570); assert.equal(full.errors.length, 30); assert.deepEqual(full.results, expected.results); assert.deepEqual(validOnly, expected); assert.deepEqual(full.errors.map((e) => e.id), invalidJobs.map((j) => j.id)); assert.ok(full.errors.every((e) => typeof e.message === "string" && e.message.includes("invalid payload.value"))); console.log("E_OK full.results=", full.results.length, "full.errors=", full.errors.length, "validOnly.keys=", Object.keys(validOnly).join(",")); console.log("E_SAMPLE_ERROR=", JSON.stringify(full.errors[0]));'
+E_OK full.results= 570 full.errors= 30 validOnly.keys= results
+E_SAMPLE_ERROR= {"id":"J0020","message":"invalid payload.value: expected finite number"}
+退出码: 0
+
+=== 5. 基线测试复跑（共同基线未变，仍应 5/5） ===
+命令: node --test week06/tests/baseline.test.mjs
+TAP version 13
+# Subtest: 01 transform is deterministic for a known numeric payload
+ok 1 - 01 transform is deterministic for a known numeric payload
+  ---
+  duration_ms: 0.8086
+  type: 'test'
+  ...
+# Subtest: 02 valid-only jobs match the frozen expected results exactly
+ok 2 - 02 valid-only jobs match the frozen expected results exactly
+  ---
+  duration_ms: 4.3504
+  type: 'test'
+  ...
+# Subtest: 03 baseline has no error capture: an invalid job throws a real Error
+ok 3 - 03 baseline has no error capture: an invalid job throws a real Error
+  ---
+  duration_ms: 0.633
+  type: 'test'
+  ...
+# Subtest: 04 corpus shape is fixed and reproducible
+ok 4 - 04 corpus shape is fixed and reproducible
+  ---
+  duration_ms: 0.2104
+  type: 'test'
+  ...
+# Subtest: 05 CLI succeeds on the valid-only corpus and matches frozen results
+ok 5 - 05 CLI succeeds on the valid-only corpus and matches frozen results
+  ---
+  duration_ms: 133.7523
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.3929
+退出码: 0

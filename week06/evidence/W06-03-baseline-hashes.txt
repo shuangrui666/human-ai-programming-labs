@@ -1,0 +1,8 @@
+日期: 2026-12-24 02:10:52 -0800
+命令: sha256sum week06/package.json week06/experiment/task-runner.js week06/experiment/cli.js week06/data/jobs.json week06/expected/valid-results.json week06/tests/baseline.test.mjs
+609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8 *week06/package.json
+33b2bedd2134673fe7223e39d9c770fc18dde39cda9c58f5191dc056bdd1284d *week06/experiment/task-runner.js
+41a19d4e690424dcc9597bee0403639a3f4e2d579277d8a8979b54714d65c99b *week06/experiment/cli.js
+db5e4cc1bb671c68256d5dbbb734fac31f36fd9316d58a15abffb2ea479b9381 *week06/data/jobs.json
+69b53e356516621a2de41d7f5b250ab140f1de05544d33e37c76edd9bb8a2573 *week06/expected/valid-results.json
+de362bc0d72c62c03f3fd78125f5676f3293dcba791ccfae8db22ef9ce44b4fc *week06/tests/baseline.test.mjs

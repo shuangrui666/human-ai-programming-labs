@@ -1,0 +1,60 @@
+=== W06-01 起点与远程核验记录 ===
+说明：阶段一核验实际执行于分支创建之前（2026-12-24 约 02:09 PST，见下方「阶段一实际输出」，
+为当时真实终端输出的如实转录，未在当时重定向到文件）；本文件生成于 2026-12-24 02:10:45 -0800，
+并附「事后补录」命令输出以供核对。分支创建命令实际成功执行一次（见事后补录中的重复执行报错）。
+
+--- 阶段一实际输出（分支创建前，如实转录） ---
+命令: cd E:/human-ai-programming-labs && pwd && git branch --show-current && git rev-parse HEAD && git rev-parse origin/main && git rev-list --left-right --count origin/main...HEAD && git status --short -uall && git diff --cached --stat
+/e/human-ai-programming-labs
+main
+2a61c81cd75ab5ae69c760ae1428d984f0fafe26
+2a61c81cd75ab5ae69c760ae1428d984f0fafe26
+0	0
+（git status --short -uall 与 git diff --cached --stat 均无输出：工作区干净、暂存区为空）
+
+命令: git merge-base --is-ancestor a37f23a7db7c89f79e056cbafbece2e4d2f26a40 HEAD && echo "a37f23a ancestor=YES"
+a37f23a ancestor=YES
+命令: git merge-base --is-ancestor 2a61c81cd75ab5ae69c760ae1428d984f0fafe26 HEAD && echo "2a61c81 ancestor=YES"
+2a61c81 ancestor=YES
+
+命令: git ls-remote --heads origin
+2a61c81cd75ab5ae69c760ae1428d984f0fafe26	refs/heads/main
+命令: git ls-remote --exit-code --heads origin feat/week06-multi-agent-collaboration || echo "TARGET_NOT_EXISTS"
+TARGET_NOT_EXISTS
+命令: git branch -a
+  feat/plan-a-regex
+  feat/plan-b-split
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main
+
+--- 阶段二分支创建（真实执行） ---
+命令: git switch -c feat/week06-multi-agent-collaboration main
+Switched to a new branch 'feat/week06-multi-agent-collaboration'
+当前分支: feat/week06-multi-agent-collaboration
+HEAD: 2a61c81cd75ab5ae69c760ae1428d984f0fafe26
+
+--- 事后补录（2026-12-24 02:10:45 -0800，真实终端输出，含重复的建分支命令报错） ---
+命令: git branch --show-current && git rev-parse HEAD && git rev-parse origin/main && git rev-list --left-right --count origin/main...HEAD && git status --short -uall && git diff --cached --stat
+feat/week06-multi-agent-collaboration
+2a61c81cd75ab5ae69c760ae1428d984f0fafe26
+2a61c81cd75ab5ae69c760ae1428d984f0fafe26
+0	0
+?? week06/data/jobs.json
+?? week06/evidence/W06-01-start-verification.txt
+?? week06/expected/valid-results.json
+?? week06/experiment/cli.js
+?? week06/experiment/task-runner.js
+?? week06/package.json
+?? week06/tests/baseline.test.mjs
+命令: git merge-base --is-ancestor a37f23a7db7c89f79e056cbafbece2e4d2f26a40 HEAD && echo "a37f23a ancestor=YES"
+a37f23a ancestor=YES
+命令: git merge-base --is-ancestor 2a61c81cd75ab5ae69c760ae1428d984f0fafe26 HEAD && echo "2a61c81 ancestor=YES"
+2a61c81 ancestor=YES
+命令: git ls-remote --heads origin
+2a61c81cd75ab5ae69c760ae1428d984f0fafe26	refs/heads/main
+命令: git ls-remote --exit-code --heads origin feat/week06-multi-agent-collaboration
+TARGET_NOT_EXISTS
+命令: git switch -c feat/week06-multi-agent-collaboration main
+fatal: a branch named 'feat/week06-multi-agent-collaboration' already exists
+当前分支: feat/week06-multi-agent-collaboration

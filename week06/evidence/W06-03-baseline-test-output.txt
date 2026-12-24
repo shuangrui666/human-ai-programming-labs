@@ -1,0 +1,43 @@
+日期: 2026-12-24 02:10:51 -0800
+命令: node --test week06/tests/baseline.test.mjs
+TAP version 13
+# Subtest: 01 transform is deterministic for a known numeric payload
+ok 1 - 01 transform is deterministic for a known numeric payload
+  ---
+  duration_ms: 0.904
+  type: 'test'
+  ...
+# Subtest: 02 valid-only jobs match the frozen expected results exactly
+ok 2 - 02 valid-only jobs match the frozen expected results exactly
+  ---
+  duration_ms: 3.4436
+  type: 'test'
+  ...
+# Subtest: 03 baseline has no error capture: an invalid job throws a real Error
+ok 3 - 03 baseline has no error capture: an invalid job throws a real Error
+  ---
+  duration_ms: 0.7605
+  type: 'test'
+  ...
+# Subtest: 04 corpus shape is fixed and reproducible
+ok 4 - 04 corpus shape is fixed and reproducible
+  ---
+  duration_ms: 0.216
+  type: 'test'
+  ...
+# Subtest: 05 CLI succeeds on the valid-only corpus and matches frozen results
+ok 5 - 05 CLI succeeds on the valid-only corpus and matches frozen results
+  ---
+  duration_ms: 130.5612
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 258.2046
+=== 退出码: 0 ===

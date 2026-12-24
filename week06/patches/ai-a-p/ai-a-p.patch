@@ -1,0 +1,24 @@
+--- a/week06/experiment/task-runner.js
++++ b/week06/experiment/task-runner.js
+@@ -17,8 +17,20 @@
+ 
+ export function runJobs(jobs) {
+   const results = [];
++  const cache = new Map();
+   for (const job of jobs) {
+-    results.push({ id: job.id, value: transform(job.payload) });
++    const value = job.payload?.value;
++    const cacheable = typeof value === 'number' && Number.isFinite(value);
++    let transformed;
++    if (cacheable && cache.has(value)) {
++      transformed = cache.get(value);
++    } else {
++      transformed = transform(job.payload);
++      if (cacheable) {
++        cache.set(value, transformed);
++      }
++    }
++    results.push({ id: job.id, value: transformed });
+   }
+   return { results };
+ }

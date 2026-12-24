@@ -1,0 +1,21 @@
+--- a/week06/experiment/task-runner.js
++++ b/week06/experiment/task-runner.js
+@@ -17,8 +17,17 @@
+ 
+ export function runJobs(jobs) {
+   const results = [];
++  const errors = [];
+   for (const job of jobs) {
+-    results.push({ id: job.id, value: transform(job.payload) });
++    try {
++      const value = transform(job.payload);
++      results.push({ id: job.id, value });
++    } catch (err) {
++      errors.push({ id: job.id, message: err.message ?? String(err) });
++    }
++  }
++  if (errors.length > 0) {
++    return { results, errors };
+   }
+   return { results };
+ }

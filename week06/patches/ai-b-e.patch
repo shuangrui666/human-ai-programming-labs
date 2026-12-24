@@ -1,0 +1,33 @@
+--- a/week06/experiment/task-runner.js
++++ b/week06/experiment/task-runner.js
+@@ -1,7 +1,8 @@
+ // week06/experiment/task-runner.js
+-// Baseline business module for the Week06 collaboration experiment.
+-// Intentionally naive: no memoization, no per-job error capture.
+-// Both AI tasks (performance optimization and error capture) must edit THIS file.
++// AI B (WorkBuddy) E-task independent copy: per-job error capture.
++// Common baseline SHA256: 33b2bedd2134673fe7223e39d9c770fc18dde39cda9c58f5191dc056bdd1284d
++// transform() computation unchanged; runJobs() adds try/catch and an errors list
++// while preserving the exact { results } shape when no errors occur.
+ 
+ export function transform(payload) {
+   if (typeof payload?.value !== 'number' || !Number.isFinite(payload.value)) {
+@@ -17,8 +18,16 @@
+ 
+ export function runJobs(jobs) {
+   const results = [];
++  const errors = [];
+   for (const job of jobs) {
+-    results.push({ id: job.id, value: transform(job.payload) });
++    try {
++      results.push({ id: job.id, value: transform(job.payload) });
++    } catch (error) {
++      errors.push({
++        id: job.id,
++        message: error instanceof Error ? error.message : String(error),
++      });
++    }
+   }
+-  return { results };
++  return errors.length > 0 ? { results, errors } : { results };
+ }
